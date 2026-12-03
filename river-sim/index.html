@@ -114,7 +114,9 @@ button{font-family:inherit;color:var(--ink);cursor:pointer;border:none}
 body.panel-off #toast{left:50%;max-width:min(760px,calc(100vw - 120px))}
 
 #err{position:fixed;inset:0;display:none;place-items:center;background:#0f1a1d;color:#fff;font-size:20px;text-align:center;padding:40px;line-height:1.8}
-@media (max-width:1100px){:root{--panelW:330px}#brand h1{font-size:26px}#clock .val{font-size:40px}#legend{display:none}}
+@media (max-width:1100px){:root{--panelW:330px}#brand h1{font-size:26px}#brand img{height:48px}#clock .val{font-size:40px}#legend{display:none}
+  #clock,body.panel-off #clock{right:auto;left:22px;top:92px;text-align:left}}
+@media (max-width:760px){:root{--panelW:290px}#brand p{display:none}#bar{gap:6px;padding:8px}#bar .btn span,#speed button[data-s="2"],#speed button[data-s="4"]{display:none}#btnPlay{min-width:70px!important}}
 </style>
 </head>
 <body>
@@ -159,7 +161,7 @@ body.panel-off #toast{left:50%;max-width:min(760px,calc(100vw - 120px))}
     </div>
     <div class="ctl">
       <div class="top"><label data-i18n="uplift">地殼抬升速率</label><output id="oUplift"></output></div>
-      <input type="range" id="uplift" min="0" max="5" step="0.1" value="0.8">
+      <input type="range" id="uplift" min="0" max="5" step="0.1" value="0.6">
       <div class="ends"><span data-i18n="stable">穩定</span><span data-i18n="active">劇烈</span></div>
     </div>
   </div>
@@ -182,6 +184,15 @@ body.panel-off #toast{left:50%;max-width:min(760px,calc(100vw - 120px))}
       <div class="top"><label data-i18n="exag">垂直誇張</label><output id="oExag"></output></div>
       <input type="range" id="exag" min="1" max="4" step="0.5" value="2">
     </div>
+    <div class="ctl" style="margin-bottom:8px">
+      <div class="top"><label data-i18n="quality">畫質</label><output id="oRes" style="font-size:14px;font-weight:500;color:var(--ink2)"></output></div>
+    </div>
+    <div class="chips" id="qual">
+      <button class="chip" data-q="std" data-i18n="qStd">標準</button>
+      <button class="chip" data-q="high" data-i18n="qHigh">高畫質</button>
+      <button class="chip" data-q="uhd">4K</button>
+    </div>
+    <p class="hint" style="margin-top:-4px" data-i18n="hintQual">切換畫質會重新開始模擬。畫面卡頓時會自動降低解析度。</p>
     <button class="btn wide" id="btnView"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span data-i18n="resetView">回到預設視角</span></button>
   </div>
 </aside>
@@ -219,7 +230,7 @@ body.panel-off #toast{left:50%;max-width:min(760px,calc(100vw - 120px))}
  */
 function RiverSim(N) {
   const n = N * N;
-  const dx = 100;              // 每格 100 公尺
+  const dx = 25600 / N;        // 地圖寬 25.6 公里（256 格時每格 100 公尺）
   const area = dx * dx;
   const seaRows = Math.max(6, Math.round(N * 0.1));
 
@@ -252,7 +263,7 @@ function RiverSim(N) {
     slope: 40,         // 初始區域坡度（公尺/公里）
     relief: 250,       // 初始地表起伏（公尺）
     rain: 2000,        // 年降水量（毫米）
-    uplift: 0.8,       // 抬升速率（毫米/年）
+    uplift: 0.6,       // 抬升速率（毫米/年）
     seed: 1,
     K: 4e-6,           // 侵蝕係數
     D: 0.08,           // 坡面擴散係數 m²/yr
@@ -424,12 +435,13 @@ function RiverSim(N) {
     // 側向侵蝕：大河左右擺動、啃蝕谷壁，削出平坦谷底
     // 河越大，谷底越寬；下切快於側蝕時，舊谷底被留在高處 → 河階
     lat.fill(0); tgt.fill(1e9); str.fill(0);
-    const aTh = area * 300;
+    const aTh = 3e6;   // 集水面積 3 平方公里以上的河才會側蝕
     for (let i = 0; i < n; i++) {
       if (sea[i] || Ar[i] < aTh) continue;
       const cx = i % N, cy = (i / N) | 0;
-      const R = Math.min(6, 1 + Math.floor(Math.log2(Ar[i] / aTh)));
-      const coef = p.KL * Math.min(1, Math.sqrt(Ar[i] / (aTh * 64)));
+      const Rm = Math.min(600, 100 * (1 + Math.floor(Math.log2(Ar[i] / aTh))));
+      const R = Math.max(1, Math.round(Rm / dx));
+      const coef = Math.min(0.5, p.KL * (dt / 5000)) * Math.min(1, Math.sqrt(Ar[i] / (aTh * 64)));
       for (let dy = -R; dy <= R; dy++) {
         const y = cy + dy; if (y < 0 || y >= N) continue;
         for (let ddx = -R; ddx <= R; ddx++) {
@@ -474,18 +486,23 @@ function RiverSim(N) {
       qs[r] += vin;
     }
 
-    // 坡面擴散（顯式，四鄰；海與邊界處理）
-    const a = p.D * dt / (dx * dx);
-    for (let y = 0; y < N; y++) {
-      for (let x = 0; x < N; x++) {
-        const i = y * N + x;
-        if (sea[i]) { tmp[i] = z[i]; continue; }
-        const zc = z[i];
-        const zl = x > 0 ? z[i - 1] : zc;
-        const zR = x < N - 1 ? z[i + 1] : zc;
-        const zd = y > 0 ? z[i - N] : zc;
-        const zu = y < N - 1 ? z[i + N] : zc;
-        tmp[i] = zc + a * (zl + zR + zd + zu - 4 * zc);
+    // 坡面擴散（顯式，四鄰；必要時分成數小步以保持穩定）
+    const aAll = p.D * dt / (dx * dx);
+    const sub = Math.max(1, Math.ceil(aAll / 0.2));
+    const a = aAll / sub;
+    for (let s = 0; s < sub; s++) {
+      if (s > 0) z.set(tmp);
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+          const i = y * N + x;
+          if (sea[i]) { tmp[i] = z[i]; continue; }
+          const zc = z[i];
+          const zl = x > 0 ? z[i - 1] : zc;
+          const zR = x < N - 1 ? z[i + 1] : zc;
+          const zd = y > 0 ? z[i - N] : zc;
+          const zu = y < N - 1 ? z[i + N] : zc;
+          tmp[i] = zc + a * (zl + zR + zd + zu - 4 * zc);
+        }
       }
     }
     z.set(tmp);
@@ -518,22 +535,36 @@ function RiverSim(N) {
       dst[i] = m;
     }
   }
+  const blur = new Float32Array(n);
+  // 輸出兩張資料貼圖：前 n*4 = [高度, 東西坡, 南北坡, 河流強度]；後 n*4 = [水面高度, 變化率, 0, 0]
   function render(out) {
-    const P0 = 2.0 * area; // 以 2000mm 降水的一格為單位
-    // 河流顯示寬度：大河向兩側擴展（僅供繪圖）
+    const P0 = 2.0 * 1e4; // 以 2000mm 降水、100m 見方為一單位，各種網格門檻一致
     for (let i = 0; i < n; i++) lq[i] = sea[i] ? 0 : Math.log10(Q[i] / P0);
-    dilate(lq, lq2, 0.8); dilate(lq2, lq, 0.8);
+    // 河流顯示寬度：大河向兩側擴展（僅供繪圖），寬度以公尺計，與網格大小無關
+    const pen = 0.8 * dx / 100, passes = Math.max(2, Math.round(200 / dx));
+    let a = lq, b = lq2;
+    for (let k = 0; k < passes; k++) { dilate(a, b, pen); const t = a; a = b; b = t; }
+    // 輕度平滑，讓河岸圓順
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const i = y * N + x;
+      let s = a[i] * 4, w = 4;
+      if (x > 0) { s += a[i - 1]; w++; } if (x < N - 1) { s += a[i + 1]; w++; }
+      if (y > 0) { s += a[i - N]; w++; } if (y < N - 1) { s += a[i + N]; w++; }
+      blur[i] = s / w;
+    }
+    const o2 = n * 4;
     for (let y = 0; y < N; y++) {
       for (let x = 0; x < N; x++) {
-        const i = y * N + x, o = i * 6;
+        const i = y * N + x, o = i * 4;
         const zl = z[x > 0 ? i - 1 : i], zr = z[x < N - 1 ? i + 1 : i];
         const zd = z[y > 0 ? i - N : i], zu = z[y < N - 1 ? i + N : i];
         out[o] = z[i];
         out[o + 1] = (zr - zl) / ((x > 0 && x < N - 1 ? 2 : 1) * dx);
         out[o + 2] = (zu - zd) / ((y > 0 && y < N - 1 ? 2 : 1) * dx);
-        out[o + 3] = lq[i];
-        out[o + 4] = sea[i] ? 0 : fill[i];
-        out[o + 5] = rate[i];
+        out[o + 3] = sea[i] ? 0 : blur[i];
+        out[o2 + o] = sea[i] ? 0 : fill[i];
+        out[o2 + o + 1] = rate[i];
+        out[o2 + o + 2] = 0; out[o2 + o + 3] = 0;
       }
     }
   }
@@ -556,53 +587,61 @@ if (typeof module !== 'undefined') module.exports = RiverSim;
 
 
 // ---------- Worker 介面 ----------
-let sim = null, running = false, speed = 1, pool = [], busy = false;
+let sim = null, running = false, speed = 1, pool = [], busy = false, bufLen = 0, lastFrame = 0;
 function frame() {
   const buf = pool.pop();
   if (!buf) { busy = true; return; }
   busy = false;
-  const arr = new Float32Array(buf);
-  sim.render(arr);
+  sim.render(new Float32Array(buf));
   const st = sim.stats();
-  postMessage({ type: 'frame', buf, time: st.time, maxZ: st.maxZ, N: sim.N, seaRows: sim.seaRows }, [buf]);
+  lastFrame = performance.now();
+  postMessage({ type: 'frame', buf, time: st.time, maxZ: st.maxZ, N: sim.N }, [buf]);
 }
-// 速度：×1 = 每秒 4 步（2 萬年），×8 = 每秒 32 步
-let last = 0, acc = 0, upLeft = 0, upStep = 0;
+// 速度：×1、×2 增加每秒步數；×4、×8 再加大每步年數（每秒最多 8 步，避免高解析度時跟不上）
+function applySpeed() { if (sim) sim.p.dt = 5000 * Math.max(1, speed / 2); }
+let last = 0, acc = 0, upLeft = 0, upStep = 0, dirty = false;
 function loop() {
   if (!sim) return;
   const now = performance.now();
   const dtr = Math.min(0.25, (now - (last || now)) / 1000); last = now;
-  if (upLeft > 0 && pool.length) {
-    // 抬升動畫：分成數次，讓學生看到地塊升起
-    const h = Math.min(upLeft, upStep); upLeft -= h; if (upLeft <= 1e-6) { upLeft = 0; upStep = 0; }
-    sim.upliftEvent(h); frame();
-  } else if (running && pool.length) {
-    acc += dtr * 4 * speed;
+  if (upLeft > 0) {
+    if (pool.length) {
+      const h = Math.min(upLeft, upStep); upLeft -= h; if (upLeft <= 1e-6) { upLeft = 0; upStep = 0; }
+      sim.upliftEvent(h); frame();
+    }
+  } else if (running) {
+    acc += dtr * 4 * Math.min(speed, 2);
     let k = 0; const t0 = performance.now();
     while (acc >= 1 && performance.now() - t0 < 160) { sim.step(); acc -= 1; k++; }
-    if (acc > 2) acc = 2;
-    if (k) frame();
+    if (acc > 1.5) acc = 1.5;
+    if (k) dirty = true;
+    if (dirty && pool.length && performance.now() - lastFrame > 90) { dirty = false; frame(); }
   }
-  setTimeout(loop, 16);
+  setTimeout(loop, 12);
 }
 onmessage = e => {
   const m = e.data;
   if (m.type === 'init') {
+    const first = !sim;
     sim = RiverSim(m.N);
     Object.assign(sim.p, m.params);
-    for (let i = 0; i < 2; i++) pool.push(new ArrayBuffer(sim.n * 6 * 4));
-    sim.generate(); frame(); loop();
+    applySpeed();
+    bufLen = sim.n * 8 * 4;
+    pool = [new ArrayBuffer(bufLen), new ArrayBuffer(bufLen)];
+    upLeft = 0; acc = 0;
+    sim.generate(); frame();
+    if (first) loop();
   } else if (m.type === 'ret') {
-    pool.push(m.buf);
+    if (m.buf.byteLength === bufLen) pool.push(m.buf);
     if (busy) frame();
   } else if (m.type === 'params') {
     Object.assign(sim.p, m.params);
   } else if (m.type === 'regen') {
-    Object.assign(sim.p, m.params); sim.generate(); frame();
+    Object.assign(sim.p, m.params); upLeft = 0; sim.generate(); frame();
   } else if (m.type === 'run') {
-    running = m.on;
+    running = m.on; last = 0;
   } else if (m.type === 'speed') {
-    speed = m.s;
+    speed = m.s; applySpeed();
   } else if (m.type === 'upliftEvent') {
     upLeft += m.h; upStep = Math.max(upStep, m.h / 14);
   }
@@ -611,6 +650,7 @@ onmessage = e => {
 
 <script>
 'use strict';
+{
 // ================= 文字（預留雙語） =================
 const LANG = 'zh';
 const STR = {
@@ -619,44 +659,51 @@ const STR = {
     tStart: '降水匯集成河，河流<b>向源侵蝕</b>，不斷切入地表。觀察小溪如何匯成支流、支流再匯成主流，逐漸發育成<b>樹枝狀水系</b>。',
     tUplift: h => `地殼抬升 <b>${h} 公尺</b>！海面（侵蝕基準面）相對下降，河流侵蝕力增強，重新向下切割——這就是<b>回春</b>。注意河口出現的陡坡（遷急點）會一路往上游移動，兩岸留下舊的谷底，形成<b>河階</b>。`,
     tRegen: '已換成新的初始地形，按「播放」開始演育。',
+    tQual: q => `畫質已切換為「${q}」，模擬重新開始。`,
+    tAuto: '畫面有些卡頓，已自動降低繪圖解析度以保持流暢。',
+    qName: { std: '標準', high: '高畫質', uhd: '4K' },
     noGL: '這台電腦的瀏覽器無法使用 WebGL2 立體繪圖。<br>請改用最新版 Chrome 或 Edge 開啟。'
   }
 };
 const T = k => STR[LANG][k];
-document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.dataset.i18n; if (STR[LANG][k]) el.innerHTML = STR[LANG][k]; });
+document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.dataset.i18n; if (typeof STR[LANG][k] === 'string') el.innerHTML = STR[LANG][k]; });
+const $ = id => document.getElementById(id);
+
+// ================= 畫質 =================
+// N：模擬網格；px：最高繪圖像素比
+const QUAL = { std: { N: 256, px: 1 }, high: { N: 384, px: 1.5 }, uhd: { N: 512, px: 3 } };
+let qual = 'uhd';
+try { const q = localStorage.getItem('riverSimQual'); if (QUAL[q]) qual = q; } catch (e) {}
+let renderScale = 1;           // 自動降級用
 
 // ================= 模擬參數 =================
-const N = 256;
+let N = QUAL[qual].N;
 const S = 25.6;                // 地圖寬 25.6 公里
 const BASE = -700;             // 地塊底部（公尺）
-const params = { slope: 40, relief: 250, rain: 2000, uplift: 0.8, seed: 1 + Math.floor(Math.random() * 9999) };
+const params = { slope: 40, relief: 250, rain: 2000, uplift: 0.6, seed: 1 + Math.floor(Math.random() * 9999) };
 let exag = 2;
 
 // ================= Worker =================
-const wsrc = document.getElementById('engineSrc').textContent;
+const wsrc = $('engineSrc').textContent;
 const worker = new Worker(URL.createObjectURL(new Blob([wsrc], { type: 'text/javascript' })));
-let data = null, dataDirty = false, simTime = 0, maxZ = 0, seaRows = 18;
+let simTime = 0, maxZ = 0;
 worker.onmessage = e => {
   const m = e.data;
   if (m.type === 'frame') {
-    data = new Float32Array(m.buf);
-    seaRows = m.seaRows;
-    uploadFrame();
+    if (m.N === N && gl) uploadFrame(new Float32Array(m.buf));
     worker.postMessage({ type: 'ret', buf: m.buf }, [m.buf]);
-    data = null;
     simTime = m.time; maxZ = m.maxZ; updateClock();
   }
 };
-worker.postMessage({ type: 'init', N, params });
 
 // ================= WebGL =================
-const canvas = document.getElementById('gl');
-const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: false });
-if (!gl) { const er = document.getElementById('err'); er.style.display = 'grid'; er.innerHTML = T('noGL'); }
+const canvas = $('gl');
+const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: false, powerPreference: 'high-performance' });
+if (!gl) { const er = $('err'); er.style.display = 'grid'; er.innerHTML = T('noGL'); }
 
 function sh(type, src) {
   const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
-  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) + '\n' + src);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
   return s;
 }
 function prog(vs, fs) {
@@ -670,36 +717,47 @@ function prog(vs, fs) {
 }
 
 const COMMON = `
-uniform mat4 uVP; uniform float uExag; uniform vec3 uEye; uniform float uTime;
+uniform mat4 uVP; uniform float uExag; uniform vec3 uEye; uniform float uTime; uniform int uN; uniform float uS;
+uniform highp sampler2D uT0; uniform highp sampler2D uT1;
 const vec3 SUN = normalize(vec3(-0.55, 0.78, 0.30));
 const vec3 HAZE = vec3(0.80, 0.86, 0.88);
 vec3 fogit(vec3 c, vec3 wp){ float d = length(wp - uEye); float f = 1.0 - exp(-max(d - 18.0, 0.0) * 0.012); return mix(c, HAZE, f * 0.55); }
-float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
   return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
+// 手動雙線性取樣（浮點貼圖不需額外擴充功能）
+vec4 bil(highp sampler2D t, vec2 p){
+  p = clamp(p, vec2(0.0), vec2(float(uN - 1)));
+  ivec2 i = ivec2(floor(p)); vec2 f = p - vec2(i); ivec2 m = ivec2(uN - 1);
+  vec4 a = texelFetch(t, min(i, m), 0), b = texelFetch(t, min(i + ivec2(1,0), m), 0);
+  vec4 c = texelFetch(t, min(i + ivec2(0,1), m), 0), d = texelFetch(t, min(i + ivec2(1,1), m), 0);
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+vec2 cellOf(vec3 w){ float k = float(uN - 1); return vec2((w.x / uS + 0.5) * k, (0.5 - w.z / uS) * k); }
 `;
-
-// ---------- 地形 ----------
-const terrainVS = `#version 300 es
-precision highp float;
+const VS_GRID = `#version 300 es
+precision highp float; precision highp int;
 layout(location=0) in vec2 aXZ;
-layout(location=1) in vec4 aD0;   // h, gx, gy, river
-layout(location=2) in vec2 aD1;   // water level, rate
 ${COMMON}
-out vec3 vW; out vec3 vN; out float vH; out float vRiver; out float vSlope; out float vLake;
+out vec3 vW;
 void main(){
-  float h = aD0.x;
+  ivec2 c = ivec2(gl_VertexID % uN, gl_VertexID / uN);
+  float h = texelFetch(uT0, c, 0).x;
+  float w = texelFetch(uT1, c, 0).x;
+  #ifdef WATER
+  vec3 p = vec3(aXZ.x, w * 0.001 * uExag + 0.004, aXZ.y);
+  #else
   vec3 p = vec3(aXZ.x, h * 0.001 * uExag, aXZ.y);
-  vW = p; vH = h; vRiver = aD0.w;
-  vN = normalize(vec3(-aD0.y * uExag, 1.0, aD0.z * uExag));
-  vSlope = length(aD0.yz);
-  vLake = aD1.x - h;
+  #endif
+  vW = p;
   gl_Position = uVP * vec4(p, 1.0);
 }`;
+
+// ---------- 地形（逐像素） ----------
 const terrainFS = `#version 300 es
-precision highp float;
+precision highp float; precision highp int;
 ${COMMON}
-in vec3 vW; in vec3 vN; in float vH; in float vRiver; in float vSlope; in float vLake;
+in vec3 vW;
 out vec4 o;
 vec3 ramp(float h){
   vec3 c0 = vec3(0.33,0.55,0.28), c1 = vec3(0.30,0.50,0.25), c2 = vec3(0.42,0.52,0.28),
@@ -710,87 +768,112 @@ vec3 ramp(float h){
   if (h < 1900.0) return mix(c3, c4, (h-1400.0)/500.0);
   return mix(c4, c5, clamp((h-1900.0)/500.0, 0.0, 1.0));
 }
+// 細節淡出：遠處或縮小時避免閃爍
+float lod(float freq, float fw){ return clamp(1.0 - fw * freq * 1.6, 0.0, 1.0); }
 void main(){
-  vec3 n = normalize(vN);
-  float h = vH;
-  float nz = vnoise(vW.xz * 2.2) * 0.6 + vnoise(vW.xz * 9.0) * 0.4;
+  vec2 cp = cellOf(vW);
+  vec4 d0 = bil(uT0, cp);
+  vec4 d1 = bil(uT1, cp);
+  float h = d0.x;
+  vec2 g = d0.yz;
+  float slope = length(g);
+  float fw = length(fwidth(vW.xz));
+  vec2 q = vW.xz;
+
+  // 細部法線：岩面與林冠的起伏
+  float n1 = vnoise(q * 3.0), n2 = vnoise(q * 11.0), n3 = vnoise(q * 37.0), n4 = vnoise(q * 110.0);
+  float l2 = lod(11.0, fw), l3 = lod(37.0, fw), l4 = lod(110.0, fw);
+  float e = 0.02;
+  vec2 dn = vec2(vnoise((q + vec2(e, 0.0)) * 37.0) - n3, vnoise((q + vec2(0.0, e)) * 37.0) - n3) / e;
+  vec2 dn4 = vec2(vnoise((q + vec2(e * 0.3, 0.0)) * 110.0) - n4, vnoise((q + vec2(0.0, e * 0.3)) * 110.0) - n4) / (e * 0.3);
+  float rock = smoothstep(0.85, 1.45, slope + (n1 - 0.5) * 0.3);
+  vec3 n = normalize(vec3(-g.x * uExag, 1.0, g.y * uExag));
+  vec2 bump = dn * (0.0025 + rock * 0.004) * l3 + dn4 * 0.0009 * l4;
+  n = normalize(n + vec3(-bump.x, 0.0, bump.y) * uExag);
+
+  float nz = n1 * 0.5 + n2 * 0.3 * l2 + n3 * 0.2 * l3;
   vec3 col; float riv = 0.0;
+  float lake = d1.x - h;
   if (h < 0.0) {
-    col = mix(vec3(0.78,0.72,0.55), vec3(0.42,0.46,0.42), clamp(-h/80.0, 0.0, 1.0));
+    col = mix(vec3(0.80,0.74,0.56), vec3(0.42,0.46,0.42), clamp(-h/80.0, 0.0, 1.0));
+    col *= 0.9 + 0.2 * n3 * l3;
   } else {
-    col = ramp(h + (nz - 0.5) * 120.0);
-    // 海岸低地：沖積平原略帶黃綠
+    col = ramp(h + (nz - 0.5) * 140.0);
     col = mix(vec3(0.62,0.66,0.40), col, smoothstep(2.0, 30.0, h));
+    // 森林：深淺斑點（樹冠）
+    float veg = (1.0 - smoothstep(1500.0, 2100.0, h)) * (1.0 - rock);
+    float canopy = smoothstep(0.35, 0.75, n3) * l3 * 0.6 + smoothstep(0.4, 0.8, n4) * l4 * 0.4;
+    col = mix(col, col * vec3(0.72,0.82,0.70), veg * canopy * 0.55);
     // 溪谷植被
-    float rip = smoothstep(1.2, 2.2, vRiver) * (1.0 - smoothstep(1200.0, 2000.0, h));
-    col = mix(col, vec3(0.27,0.48,0.25), rip * 0.45);
-    // 陡坡岩壁
-    float rock = smoothstep(0.85, 1.45, vSlope + (nz - 0.5) * 0.3);
-    col = mix(col, mix(vec3(0.48,0.43,0.38), vec3(0.60,0.57,0.53), nz), rock * 0.8);
+    float rip = smoothstep(1.2, 2.2, d0.w) * (1.0 - smoothstep(1200.0, 2000.0, h));
+    col = mix(col, vec3(0.26,0.47,0.24), rip * 0.4);
+    // 陡坡岩壁與層理
+    vec3 rc = mix(vec3(0.46,0.41,0.37), vec3(0.62,0.59,0.55), n2);
+    float strata = sin(h * 0.09 + n2 * 3.0) * 0.5 + 0.5;
+    rc *= 0.88 + 0.16 * strata * l2;
+    col = mix(col, rc, rock * 0.85);
     // 雪
-    float snow = smoothstep(2150.0, 2350.0, h + (nz - 0.5) * 260.0) * (1.0 - smoothstep(1.0, 1.5, vSlope));
+    float snow = smoothstep(2150.0, 2350.0, h + (nz - 0.5) * 300.0) * (1.0 - smoothstep(1.0, 1.5, slope));
     col = mix(col, vec3(0.95,0.96,0.98), snow);
-    // 河流
-    riv = smoothstep(2.2, 2.55, vRiver);
-    vec3 rc = mix(vec3(0.42,0.74,0.95), vec3(0.18,0.50,0.86), smoothstep(2.8, 4.2, vRiver));
-    col = mix(col, rc, riv);
-    if (vLake > 0.3) col *= 0.75;
+    // 河流：逐像素銳利邊緣
+    float rv = d0.w;
+    float aa = max(fwidth(rv), 0.002) * 0.8;
+    riv = smoothstep(2.22 - aa, 2.22 + aa, rv);
+    float bank = smoothstep(2.05 - aa, 2.05 + aa, rv) - riv;
+    col = mix(col, vec3(0.70,0.66,0.52), bank * 0.5 * (1.0 - snow));
+    vec3 wc = mix(vec3(0.44,0.76,0.96), vec3(0.16,0.48,0.85), smoothstep(2.6, 4.2, rv));
+    wc = mix(wc, wc * 0.82, smoothstep(2.25, 2.9, rv) * 0.5);  // 河心較深
+    col = mix(col, wc, riv);
+    if (lake > 0.3) col *= 0.78;
   }
-  n = normalize(mix(n, vec3(0.0,1.0,0.0), riv * 0.75));
+  n = normalize(mix(n, vec3(0.0,1.0,0.0), riv * 0.8));
   float diff = max(dot(n, SUN), 0.0);
   vec3 amb = mix(vec3(0.32,0.29,0.26), vec3(0.66,0.74,0.84), n.y * 0.5 + 0.5);
   vec3 c = col * (diff * vec3(1.05,0.98,0.88) * 0.9 + amb * 0.62);
-  c += riv * vec3(0.03,0.07,0.12);
-  // 河面反光
-  float r2 = riv * step(0.0, h);
   vec3 V = normalize(uEye - vW);
-  c += r2 * pow(max(dot(reflect(-SUN, vec3(0,1,0)), V), 0.0), 18.0) * 0.35;
+  if (riv > 0.0) {
+    vec3 wn = normalize(vec3((vnoise(q * 60.0 + uTime * 0.8) - 0.5) * 0.3, 1.0, (vnoise(q.yx * 55.0 - uTime * 0.7) - 0.5) * 0.3));
+    c += riv * (vec3(0.03,0.07,0.12) + pow(max(dot(reflect(-SUN, wn), V), 0.0), 40.0) * 0.45);
+  }
   o = vec4(fogit(c, vW), 1.0);
 }`;
 
-// ---------- 水面（海與湖） ----------
-const waterVS = `#version 300 es
-precision highp float;
-layout(location=0) in vec2 aXZ;
-layout(location=1) in vec4 aD0;
-layout(location=2) in vec2 aD1;
-${COMMON}
-out vec3 vW; out float vDepth;
-void main(){
-  float h = aD0.x, w = aD1.x;
-  vDepth = w - h;
-  vec3 p = vec3(aXZ.x, w * 0.001 * uExag + 0.004, aXZ.y);
-  vW = p;
-  gl_Position = uVP * vec4(p, 1.0);
-}`;
+// ---------- 水面（海與湖，逐像素岸線） ----------
 const waterFS = `#version 300 es
-precision highp float;
+precision highp float; precision highp int;
 ${COMMON}
-in vec3 vW; in float vDepth;
+in vec3 vW;
 out vec4 o;
 void main(){
-  float d = vDepth;
-  if (d < 0.35) discard;
+  vec2 cp = cellOf(vW);
+  float d = bil(uT1, cp).x - bil(uT0, cp).x;
+  float aa = max(fwidth(d), 0.01);
+  float edge = smoothstep(0.3 - aa, 0.3 + aa, d);
+  if (edge <= 0.0) discard;
   float k = 1.0 - exp(-d / 45.0);
   vec3 col = mix(vec3(0.36,0.74,0.78), vec3(0.06,0.25,0.47), k);
   vec2 q = vW.xz * 6.0;
   float t = uTime * 0.6;
-  vec3 n = normalize(vec3((vnoise(q + t) - 0.5) * 0.25, 1.0, (vnoise(q.yx * 1.3 - t) - 0.5) * 0.25));
+  float fw = length(fwidth(vW.xz));
+  float l = clamp(1.0 - fw * 30.0, 0.0, 1.0);
+  vec3 n = normalize(vec3(((vnoise(q + t) - 0.5) * 0.25 + (vnoise(q * 4.7 - t * 1.7) - 0.5) * 0.12 * l),
+                          1.0, ((vnoise(q.yx * 1.3 - t) - 0.5) * 0.25 + (vnoise(q.yx * 5.3 + t * 1.3) - 0.5) * 0.12 * l)));
   vec3 V = normalize(uEye - vW);
   float fr = pow(1.0 - max(dot(n, V), 0.0), 4.0);
   col = mix(col, vec3(0.78,0.86,0.92), fr * 0.6);
-  col += pow(max(dot(reflect(-SUN, n), V), 0.0), 90.0) * 0.9;
-  float foam = 1.0 - smoothstep(0.35, 3.0, d);
-  col = mix(col, vec3(0.92,0.96,0.96), foam * 0.6);
-  float a = mix(0.62, 0.93, k);
+  col += pow(max(dot(reflect(-SUN, n), V), 0.0), 120.0) * 1.0;
+  float foam = 1.0 - smoothstep(0.3, 3.0, d);
+  foam *= 0.6 + 0.4 * vnoise(q * 9.0 + t * 2.0);
+  col = mix(col, vec3(0.93,0.97,0.97), foam * 0.65);
+  float a = mix(0.62, 0.93, k) * edge;
   o = vec4(fogit(col, vW), a);
 }`;
 
 // ---------- 地塊側面（地層） ----------
 const wallVS = `#version 300 es
-precision highp float;
-layout(location=0) in vec3 aP;      // x, h(m), z
-layout(location=1) in vec2 aI;      // 地表高(m), 面朝向(0..3)
+precision highp float; precision highp int;
+layout(location=0) in vec3 aP;
+layout(location=1) in vec2 aI;
 ${COMMON}
 out vec3 vW; out float vHm; out float vTop; out float vFace;
 void main(){
@@ -799,27 +882,28 @@ void main(){
   gl_Position = uVP * vec4(p, 1.0);
 }`;
 const wallFS = `#version 300 es
-precision highp float;
+precision highp float; precision highp int;
 ${COMMON}
 in vec3 vW; in float vHm; in float vTop; in float vFace;
 out vec4 o;
 void main(){
   float below = vTop - vHm;
-  float wob = (vnoise(vec2(vW.x + vW.z, vHm * 0.004) * 3.0) - 0.5) * 70.0;
+  float along = vW.x + vW.z;
+  float wob = (vnoise(vec2(along, vHm * 0.004) * 3.0) - 0.5) * 70.0;
   float b = fract((vHm + wob + 4000.0) / 260.0);
   vec3 a1 = vec3(0.66,0.56,0.42), a2 = vec3(0.52,0.42,0.33), a3 = vec3(0.74,0.66,0.52), a4 = vec3(0.45,0.38,0.32);
   vec3 col = b < 0.3 ? a1 : b < 0.48 ? a2 : b < 0.8 ? a3 : a4;
-  col *= 0.92 + 0.16 * vnoise(vec2(vW.x * 20.0 + vW.z * 20.0, vHm * 0.05));
-  // 表土
+  float fw = fwidth(along) + fwidth(vHm) * 0.001;
+  float l = clamp(1.0 - fw * 40.0, 0.0, 1.0);
+  col *= 0.92 + 0.16 * vnoise(vec2(along * 20.0, vHm * 0.05));
+  col *= 1.0 - 0.10 * l * smoothstep(0.55, 0.9, vnoise(vec2(along * 90.0, vHm * 0.25)));  // 礫石
   col = mix(vec3(0.30,0.24,0.18), col, smoothstep(10.0, 40.0, below));
-  // 越深越暗
   col *= mix(0.62, 1.0, smoothstep(-700.0, 200.0, vHm));
   float sh = vFace < 0.5 ? 1.0 : vFace < 1.5 ? 0.62 : vFace < 2.5 ? 0.82 : 0.72;
-  vec3 c = col * sh;
-  o = vec4(fogit(c, vW), 1.0);
+  o = vec4(fogit(col * sh, vW), 1.0);
 }`;
 const wwallFS = `#version 300 es
-precision highp float;
+precision highp float; precision highp int;
 ${COMMON}
 in vec3 vW; in float vHm; in float vTop; in float vFace;
 out vec4 o;
@@ -831,19 +915,20 @@ void main(){
 }`;
 
 let P_T, P_W, P_WL, P_WW;
-let vaoT, dynBuf, idxCount, wallBuf, wallIdx, wallCount, wwBuf;
-const WALLV = 4 * N * 2;
-const wallData = new Float32Array(WALLV * 5);
-const wwData = new Float32Array(WALLV * 5);
-let vaoWall, vaoWW;
-
-function initGL() {
-  P_T = prog(terrainVS, terrainFS);
-  P_W = prog(waterVS, waterFS);
+let G = null;   // 依網格大小建立的 GPU 資源
+function initPrograms() {
+  P_T = prog(VS_GRID, terrainFS);
+  P_W = prog(VS_GRID.replace('${COMMON}', '').replace('precision highp int;', 'precision highp int;\n#define WATER'), waterFS);
   P_WL = prog(wallVS, wallFS);
   P_WW = prog(wallVS, wwallFS);
-
-  // 網格
+}
+function buildGrid(N) {
+  if (G) {
+    gl.deleteVertexArray(G.vao); gl.deleteVertexArray(G.vaoWall); gl.deleteVertexArray(G.vaoWW);
+    for (const b of G.bufs) gl.deleteBuffer(b);
+    gl.deleteTexture(G.t0); gl.deleteTexture(G.t1);
+  }
+  G = { N, bufs: [] };
   const xz = new Float32Array(N * N * 2);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
     const i = y * N + x;
@@ -856,71 +941,89 @@ function initGL() {
     const a = y * N + x, b = a + 1, c = a + N, d = c + 1;
     idx[k++] = a; idx[k++] = c; idx[k++] = b; idx[k++] = b; idx[k++] = c; idx[k++] = d;
   }
-  idxCount = k;
-  vaoT = gl.createVertexArray(); gl.bindVertexArray(vaoT);
-  const b0 = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b0); gl.bufferData(gl.ARRAY_BUFFER, xz, gl.STATIC_DRAW);
+  G.idxCount = k;
+  G.vao = gl.createVertexArray(); gl.bindVertexArray(G.vao);
+  const b0 = gl.createBuffer(); G.bufs.push(b0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, b0); gl.bufferData(gl.ARRAY_BUFFER, xz, gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  dynBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf); gl.bufferData(gl.ARRAY_BUFFER, N * N * 24, gl.DYNAMIC_DRAW);
-  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 24, 0);
-  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 24, 16);
-  const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+  const ib = gl.createBuffer(); G.bufs.push(ib);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
 
-  // 側面：4 個面，每面 N 個點 × 上下兩個頂點
+  // 資料貼圖
+  const mk = () => {
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, N, N);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return t;
+  };
+  G.t0 = mk(); G.t1 = mk();
+  G.ready = false;
+
+  // 側面
   const widx = [];
   for (let f = 0; f < 4; f++) for (let j = 0; j < N - 1; j++) {
     const a = (f * N + j) * 2, b = a + 2;
     widx.push(a, a + 1, b, b, a + 1, b + 1);
   }
-  wallCount = widx.length;
-  gl.bindVertexArray(null);
-  const wib = gl.createBuffer();
-  function mkWallVAO(buf) {
+  G.wallCount = widx.length;
+  G.wallData = new Float32Array(4 * N * 2 * 5);
+  G.wwData = new Float32Array(4 * N * 2 * 5);
+  const wib = gl.createBuffer(); G.bufs.push(wib);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, wib);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(widx), gl.STATIC_DRAW);
+  const mkWall = () => {
+    const buf = gl.createBuffer(); G.bufs.push(buf);
     const v = gl.createVertexArray(); gl.bindVertexArray(v);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, wallData.byteLength, gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, G.wallData.byteLength, gl.DYNAMIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0);
     gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 20, 12);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, wib);
-    return v;
-  }
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, wib);
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(widx), gl.STATIC_DRAW);
-  wallBuf = gl.createBuffer(); vaoWall = mkWallVAO(wallBuf);
-  wwBuf = gl.createBuffer(); vaoWW = mkWallVAO(wwBuf);
-  gl.bindVertexArray(null);
+    gl.bindVertexArray(null);
+    return [v, buf];
+  };
+  [G.vaoWall, G.wallBuf] = mkWall();
+  [G.vaoWW, G.wwBuf] = mkWall();
 }
 
-// 由格點資料生成側面
 function edgeCell(f, j) { // f: 0 南 1 北 2 西 3 東
   if (f === 0) return j;
   if (f === 1) return (N - 1) * N + (N - 1 - j);
   if (f === 2) return (N - 1 - j) * N;
   return j * N + (N - 1);
 }
-function uploadFrame() {
-  if (!gl) return;
-  gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
-  gl.bufferSubData(gl.ARRAY_BUFFER, 0, data);
+function uploadFrame(data) {
+  const n = N * N;
+  gl.bindTexture(gl.TEXTURE_2D, G.t0);
+  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, N, gl.RGBA, gl.FLOAT, data.subarray(0, n * 4));
+  gl.bindTexture(gl.TEXTURE_2D, G.t1);
+  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, N, gl.RGBA, gl.FLOAT, data.subarray(n * 4, n * 8));
+  const wd = G.wallData, ww = G.wwData;
   for (let f = 0; f < 4; f++) for (let j = 0; j < N; j++) {
     const i = edgeCell(f, j);
-    const x = (i % N) / (N - 1) - 0.5, y = Math.floor(i / N) / (N - 1);
-    const X = x * S, Z = (0.5 - y) * S;
-    const h = data[i * 6];
+    const X = ((i % N) / (N - 1) - 0.5) * S, Z = (0.5 - Math.floor(i / N) / (N - 1)) * S;
+    const h = data[i * 4];
     const v = ((f * N + j) * 2) * 5;
-    wallData.set([X, h, Z, h, f, X, BASE, Z, h, f], v);
-    const top = h < 0 ? 0 : h, bot = h < 0 ? h : h;
-    wwData.set([X, top, Z, h, f, X, bot, Z, h, f], v);
+    wd[v] = X; wd[v + 1] = h; wd[v + 2] = Z; wd[v + 3] = h; wd[v + 4] = f;
+    wd[v + 5] = X; wd[v + 6] = BASE; wd[v + 7] = Z; wd[v + 8] = h; wd[v + 9] = f;
+    const top = h < 0 ? 0 : h;
+    ww[v] = X; ww[v + 1] = top; ww[v + 2] = Z; ww[v + 3] = h; ww[v + 4] = f;
+    ww[v + 5] = X; ww[v + 6] = h; ww[v + 7] = Z; ww[v + 8] = h; ww[v + 9] = f;
   }
-  gl.bindBuffer(gl.ARRAY_BUFFER, wallBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, wallData);
-  gl.bindBuffer(gl.ARRAY_BUFFER, wwBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, wwData);
-  dataDirty = true;
+  gl.bindBuffer(gl.ARRAY_BUFFER, G.wallBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, wd);
+  gl.bindBuffer(gl.ARRAY_BUFFER, G.wwBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, ww);
+  G.ready = true;
 }
 
 // ================= 相機 =================
 const DEF_CAM = { yaw: -0.28, pitch: 0.62, dist: 40, tx: 0, ty: 0.6, tz: 1.0 };
 const cam = { ...DEF_CAM };
-// 鏡頭偏移：控制台打開時，讓地塊落在左側空白處
-const lens = { x: 0, y: 0 };
 const camGoal = { ...DEF_CAM };
+window.camGoal = camGoal;
+const lens = { x: 0, y: 0 };
 function mat4Persp(fov, asp, n, f) {
   const t = 1 / Math.tan(fov / 2), m = new Float32Array(16);
   m[0] = t / asp; m[5] = t; m[10] = (f + n) / (n - f); m[11] = -1; m[14] = 2 * f * n / (n - f);
@@ -973,50 +1076,79 @@ canvas.addEventListener('pointermove', e => {
     const [a, b] = [...ptrs.values()];
     const d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
     if (lastPinch) {
-      camGoal.dist = Math.max(12, Math.min(90, camGoal.dist * lastPinch.d / d));
+      camGoal.dist = Math.max(8, Math.min(90, camGoal.dist * lastPinch.d / d));
       pan(mx - lastPinch.mx, my - lastPinch.my);
     }
     lastPinch = { d, mx, my };
   }
 });
-canvas.addEventListener('wheel', e => { e.preventDefault(); camGoal.dist = Math.max(12, Math.min(90, camGoal.dist * Math.exp(e.deltaY * 0.0012))); }, { passive: false });
+canvas.addEventListener('wheel', e => { e.preventDefault(); camGoal.dist = Math.max(8, Math.min(90, camGoal.dist * Math.exp(e.deltaY * 0.0012))); }, { passive: false });
 
-// ================= 繪製 =================
+// ================= 繪製與效能監測 =================
+function pixelRatio() {
+  const dpr = window.devicePixelRatio || 1;
+  return Math.max(0.5, Math.min(dpr, QUAL[qual].px) * renderScale);
+}
 function resize() {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.floor(canvas.clientWidth * dpr), h = Math.floor(canvas.clientHeight * dpr);
+  const pr = pixelRatio();
+  const w = Math.max(1, Math.round(canvas.clientWidth * pr)), h = Math.max(1, Math.round(canvas.clientHeight * pr));
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
 }
+let fpsT = 0, fpsN = 0, fps = 60, lowSince = 0, warm = performance.now() + 4000;
+function perf(now) {
+  fpsN++;
+  if (!fpsT) fpsT = now;
+  if (now - fpsT >= 1000) {
+    fps = fpsN * 1000 / (now - fpsT); fpsN = 0; fpsT = now;
+    $('oRes').textContent = `${canvas.width} × ${canvas.height}・${Math.round(fps)} fps`;
+    if (now > warm && !document.hidden) {
+      if (fps < 28) {
+        if (!lowSince) lowSince = now;
+        if (now - lowSince > 2500 && renderScale > 0.5) {
+          renderScale = Math.max(0.5, renderScale * 0.75); lowSince = 0; warm = now + 3000;
+          toast(T('tAuto'), 5000);
+        }
+      } else lowSince = 0;
+    }
+  }
+}
 const t0 = performance.now();
-function draw() {
+function draw(now) {
   requestAnimationFrame(draw);
-  if (!gl) return;
+  perf(now);
   resize();
   for (const k of ['yaw', 'pitch', 'dist', 'tx', 'ty', 'tz']) cam[k] += (camGoal[k] - cam[k]) * 0.18;
   const panelOn = !document.body.classList.contains('panel-off');
   const lx = panelOn ? $('panel').offsetWidth / window.innerWidth * 0.95 : 0;
   lens.x += (lx - lens.x) * 0.12; lens.y += (-0.06 - lens.y) * 0.12;
-  const eye = eyePos(cam);
-  const VP = mul(mat4Persp(0.68, canvas.width / canvas.height, 0.5, 400), mat4Look(eye, [cam.tx, cam.ty, cam.tz], [0, 1, 0]));
-  const time = (performance.now() - t0) / 1000;
   gl.viewport(0, 0, canvas.width, canvas.height);
   gl.clearColor(0, 0, 0, 0);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  if (!G || !G.ready) return;
+  const eye = eyePos(cam);
+  const VP = mul(mat4Persp(0.68, canvas.width / canvas.height, 0.3, 400), mat4Look(eye, [cam.tx, cam.ty, cam.tz], [0, 1, 0]));
+  const time = (now - t0) / 1000;
   gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.depthMask(true);
-  const setU = P => { gl.useProgram(P.p); gl.uniformMatrix4fv(P.u.uVP, false, VP); gl.uniform1f(P.u.uExag, exag); gl.uniform3fv(P.u.uEye, eye); if (P.u.uTime) gl.uniform1f(P.u.uTime, time); };
-
-  setU(P_T); gl.bindVertexArray(vaoT); gl.drawElements(gl.TRIANGLES, idxCount, gl.UNSIGNED_INT, 0);
-  setU(P_WL); gl.bindVertexArray(vaoWall); gl.drawElements(gl.TRIANGLES, wallCount, gl.UNSIGNED_INT, 0);
-
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.t0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, G.t1);
+  const setU = P => {
+    gl.useProgram(P.p);
+    gl.uniformMatrix4fv(P.u.uVP, false, VP); gl.uniform1f(P.u.uExag, exag); gl.uniform3fv(P.u.uEye, eye);
+    if (P.u.uTime) gl.uniform1f(P.u.uTime, time);
+    if (P.u.uN) gl.uniform1i(P.u.uN, N);
+    if (P.u.uS) gl.uniform1f(P.u.uS, S);
+    if (P.u.uT0) gl.uniform1i(P.u.uT0, 0);
+    if (P.u.uT1) gl.uniform1i(P.u.uT1, 1);
+  };
+  setU(P_T); gl.bindVertexArray(G.vao); gl.drawElements(gl.TRIANGLES, G.idxCount, gl.UNSIGNED_INT, 0);
+  setU(P_WL); gl.bindVertexArray(G.vaoWall); gl.drawElements(gl.TRIANGLES, G.wallCount, gl.UNSIGNED_INT, 0);
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
-  setU(P_W); gl.bindVertexArray(vaoT); gl.drawElements(gl.TRIANGLES, idxCount, gl.UNSIGNED_INT, 0);
-  setU(P_WW); gl.bindVertexArray(vaoWW); gl.drawElements(gl.TRIANGLES, wallCount, gl.UNSIGNED_INT, 0);
+  setU(P_W); gl.bindVertexArray(G.vao); gl.drawElements(gl.TRIANGLES, G.idxCount, gl.UNSIGNED_INT, 0);
+  setU(P_WW); gl.bindVertexArray(G.vaoWW); gl.drawElements(gl.TRIANGLES, G.wallCount, gl.UNSIGNED_INT, 0);
   gl.depthMask(true);
 }
-if (gl) { try { initGL(); requestAnimationFrame(draw); } catch (err) { console.error(err); const er = document.getElementById('err'); er.style.display = 'grid'; er.textContent = String(err.message || err); } }
 
 // ================= 介面 =================
-const $ = id => document.getElementById(id);
 function fmtAge(t) {
   const w = t / 10000;
   if (w < 1) return [Math.round(t).toLocaleString(), T('yr')];
@@ -1048,7 +1180,7 @@ for (const k of Object.keys(fmt)) {
     params[k] = v;
     if (k === 'slope' || k === 'relief') {
       clearTimeout(regenTimer);
-      regenTimer = setTimeout(() => { setPlaying(false); worker.postMessage({ type: 'regen', params }); startShown = false; }, 120);
+      regenTimer = setTimeout(() => { setPlaying(false); worker.postMessage({ type: 'regen', params }); startShown = false; }, 150);
     } else worker.postMessage({ type: 'params', params: { [k]: v } });
   });
 }
@@ -1084,6 +1216,19 @@ $('btnView').onclick = () => Object.assign(camGoal, DEF_CAM);
 $('btnPanel').onclick = () => document.body.classList.toggle('panel-off');
 $('btnFull').onclick = () => { try { const p = !document.fullscreenElement ? document.documentElement.requestFullscreen?.() : document.exitFullscreen?.(); p?.catch?.(() => {}); } catch (e) {} };
 
+// 畫質切換
+function markQual() { document.querySelectorAll('#qual .chip').forEach(x => x.classList.toggle('on', x.dataset.q === qual)); }
+function setQual(q, announce) {
+  qual = q; N = QUAL[q].N; renderScale = 1; warm = performance.now() + 4000; lowSince = 0;
+  try { localStorage.setItem('riverSimQual', q); } catch (e) {}
+  markQual();
+  setPlaying(false); startShown = false;
+  if (gl) buildGrid(N);
+  worker.postMessage({ type: 'init', N, params });
+  if (announce) toast(STR[LANG].tQual(STR[LANG].qName[q]), 4000);
+}
+document.querySelectorAll('#qual .chip').forEach(b => b.onclick = () => { if (b.dataset.q !== qual || renderScale < 1) setQual(b.dataset.q, true); });
+
 let toastTimer = null;
 function toast(html, ms = 9000) {
   $('toastText').innerHTML = html; $('toast').classList.add('show');
@@ -1091,7 +1236,15 @@ function toast(html, ms = 9000) {
 }
 function hideToast() { $('toast').classList.remove('show'); }
 $('toastX').onclick = hideToast;
-window.addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); $('btnPlay').click(); } });
+window.addEventListener('keydown', e => { if (e.code === 'Space' && e.target.tagName !== 'INPUT') { e.preventDefault(); $('btnPlay').click(); } });
+
+// 啟動
+if (gl) {
+  try { initPrograms(); requestAnimationFrame(draw); }
+  catch (err) { console.error(err); const er = $('err'); er.style.display = 'grid'; er.textContent = String(err.message || err); }
+}
+setQual(qual, false);
+}
 </script>
 </body>
 </html>
