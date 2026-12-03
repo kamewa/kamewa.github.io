@@ -298,6 +298,11 @@ function RiverSim(N) {
     dt: 5000           // 每步年數
   };
   let time = 0;
+  const FLOWP = 3;                       // 坡度權重指數：越大越接近「永遠走最陡」
+  const ru = new Float32Array(n);        // 每格固定的流向亂數
+  const work = new Float32Array(n);      // 累積侵蝕、堆積量（公尺）→ 河谷成熟度
+  const dep = new Float32Array(n);
+  let rr = mulberry(12345);
 
   // ---------- 亂數與雜訊 ----------
   function mulberry(a) {
@@ -338,51 +343,78 @@ function RiverSim(N) {
   function generate() {
     const fbm = makeNoise(p.seed);
     const rnd = mulberry(p.seed * 31 + 7);
+    const U = (a, b) => a + (b - a) * rnd();
     const fq = 4 / W;  // 整張圖約 4 個大起伏
     const T = p.template || 'dendritic';
     const S = p.slope, R = p.relief;
-    // 矩形狀：兩組互相垂直的節理（略為旋轉，線段不完全連續）
-    const ang = 0.21, ca = Math.cos(ang), sa = Math.sin(ang), sp = 1.7;
-    const offA = [], offB = [];
-    for (let k = 0; k < 40; k++) { offA.push((rnd() - 0.5) * 0.5); offB.push((rnd() - 0.5) * 0.5); }
-    function jointDist(u, v, off, f2) {
-      const k = Math.round(u / sp);
-      const kk = ((k % 40) + 40) % 40;
-      const d = Math.abs(u - (k * sp + off[kk]));
-      // 節理只在部分路段發育
-      const on = fbm(v * 0.35 + k * 3.1, k * 7.7 + f2) > 0.42 ? 1 : 0;
+
+    // ---- 每次（每個 seed）不同的形狀參數 ----
+    // 放射狀：火山中心偏移、略呈橢圓、可能有寄生火山
+    const vcx = C + U(-1.5, 1.5), vcy = C + U(-1.5, 1.5), vel = U(0.85, 1.0), vang = U(0, Math.PI);
+    const par = rnd() < 0.7, pang = U(0, 2 * Math.PI), pdist = U(4.5, 6.5), ph = U(0.12, 0.22);
+    // 向心狀：盆地中心偏移、四周山地高低不一
+    const bcx = C + U(-2, 2), bcy = C + U(-2, 2), bphi = U(0, 2 * Math.PI), basy = U(0.2, 0.4);
+    // 環狀：穹丘略呈橢圓、環的間距
+    const dcx = C + U(-1, 1), dcy = C + U(-1, 1), del = U(0.75, 0.92), dang = U(0, Math.PI), dper = U(2.0, 2.6), dph = U(0, 1);
+    // 格子狀：岩層走向、寬度、兩條水口位置
+    const tang = U(0.05, 0.45), tper = U(2.2, 2.9), g1x = U(5.5, 9.5), g2x = U(15.5, 20);
+    // 矩形狀：兩組節理的方向、間距不一，加上少數斜向節理
+    const jang = U(0, 0.5);
+    const posA = [], posB = [], posD = [];
+    for (let s = -6, k = 0; k < 40; k++) { posA.push(s); s += U(1.0, 2.4); }
+    for (let s = -6, k = 0; k < 40; k++) { posB.push(s); s += U(1.0, 2.4); }
+    for (let s = -12, k = 0; k < 30; k++) { posD.push(s); s += U(3, 6); }
+
+    function nearest(pos, u) {
+      let best = 99, bk = 0;
+      for (let k = 0; k < pos.length; k++) { const d = Math.abs(u - pos[k]); if (d < best) { best = d; bk = k; } }
+      return [best, bk];
+    }
+    function joint(pos, u, v, salt, thr) {
+      const [d, k] = nearest(pos, u);
+      // 節理只在部分路段發育：有長有短
+      const on = fbm(v * 0.28 + k * 3.7 + salt, k * 5.3 + salt) > thr;
       return on ? d : 99;
     }
+
     for (let y = 0; y < N; y++) {
       for (let x = 0; x < N; x++) {
         const i = y * N + x;
         const X = (x + 0.5) * dx / 1000, Y = (y + 0.5) * dx / 1000;    // 公里，Y=0 為南邊
+        // 座標扭曲：讓所有幾何形狀都變得不規則
+        const wx = X + 1.5 * (fbm(X * 0.11 + 11.3, Y * 0.11 + 3.7) - 0.5) * 2;
+        const wy = Y + 1.5 * (fbm(X * 0.11 + 51.9, Y * 0.11 + 27.1) - 0.5) * 2;
         const nz = (fbm(X * fq, Y * fq) - 0.5) * 2;
-        const rx = X - C, ry = Y - C, r = Math.hypot(rx, ry);
+        const nzf = (fbm(X * 0.55 + 40, Y * 0.55 + 40) - 0.5) * 2;      // 細部起伏
         let h = 0, isSea = false, k = 1;
-        const coastY = seaRows * dx / 1000;
-        const dist = Y - coastY;                  // 距南方海岸（公里）
-        const southSea = y < seaRows;
-        const seaDepthS = -3 - (coastY - Y) * (120 / coastY);
+        // 南方海岸線：不是直線
+        const coastY = seaRows * dx / 1000 + 0.8 * (fbm(X * 0.22 + 5, 7.7) - 0.5) * 2;
+        const dist = Y - coastY;
         if (T === 'radial' || T === 'annular') {
-          // 島嶼：四周是海
-          const Rs = 11.2;
+          const isV = T === 'radial';
+          const cx0 = isV ? vcx : dcx, cy0 = isV ? vcy : dcy, el = isV ? vel : del, an = isV ? vang : dang;
+          const ux = wx - cx0, uy = wy - cy0;
+          const qx = ux * Math.cos(an) + uy * Math.sin(an), qy = -ux * Math.sin(an) + uy * Math.cos(an);
+          const r = Math.hypot(qx, qy / el);
+          const rq = Math.hypot(qx, qy) || 1;
+          const Rs = 10.6 + 0.8 * (fbm(qx / rq * 1.4 + 9, qy / rq * 1.4 + 3.3) - 0.5) * 2;   // 用方向向量取雜訊，避免接縫
           if (r > Rs) { isSea = true; h = -3 - (r - Rs) * 60; }
           else {
             const fade = smooth01(0, 2.0, Rs - r);
-            if (T === 'radial') {
-              // 火山錐，山頂有火口
+            if (isV) {
               const H = S * 25;
-              const cone = H * Math.pow(Math.max(0, 1 - r / (Rs + 0.3)), 1.25);
-              const crater = 140 * Math.exp(-Math.pow(r / 0.7, 2)) ;
-              // 加入較細的起伏，避免河谷只沿網格的八個方向發育
-              const nz2 = (fbm(X * 0.7 + 40, Y * 0.7 + 40) - 0.5) * 2;
-              h = 3 + cone - crater + (R * 0.6 * nz + R * 0.5 * nz2) * fade;
+              let cone = H * Math.pow(Math.max(0, 1 - r / (Rs + 0.3)), 1.25);
+              if (par) {
+                const px = Math.cos(pang) * pdist, py = Math.sin(pang) * pdist;
+                const pr = Math.hypot(qx - px, qy - py);
+                cone += H * ph * Math.exp(-Math.pow(pr / 1.6, 2));
+              }
+              const crater = 140 * Math.exp(-Math.pow(r / 0.7, 2));
+              h = 3 + cone - crater + (R * 0.6 * nz + R * 0.5 * nzf) * fade;
             } else {
-              // 穹丘：同心的硬岩、軟岩環
               const H = S * 18;
-              h = 3 + H * Math.exp(-Math.pow(r / 6.5, 2)) + R * nz * fade * 0.5;
-              const ring = Math.sin(2 * Math.PI * (r + nz * 0.25) / 2.3);
+              h = 3 + H * Math.exp(-Math.pow(r / 6.5, 2)) + (R * 0.5 * nz + R * 0.3 * nzf) * fade;
+              const ring = Math.sin(2 * Math.PI * ((r + nz * 0.35) / dper + dph));
               const hard = smooth01(0.0, 0.35, ring);
               k = SOFT + (HARD - SOFT) * hard;
               h += hard * 45 * Math.exp(-Math.pow(r / 9, 2));
@@ -390,46 +422,50 @@ function RiverSim(N) {
             h = Math.max(1 + (Rs - r) * 0.5, h);
           }
         } else if (T === 'centripetal') {
-          // 盆地：四周高、中央低，中央的湖是侵蝕基準面
-          const rr = 0.55 * r + 0.45 * Math.max(Math.abs(rx), Math.abs(ry));
-          if (rr < 1.4) { isSea = true; h = -4 - (1.4 - rr) * 25; }
+          const ux = wx - bcx, uy = wy - bcy;
+          const rr = Math.hypot(ux, uy);
+          const th = Math.atan2(uy, ux);
+          const lakeR = 1.3 + 0.35 * (fbm(Math.cos(th) * 1.2 + 3, Math.sin(th) * 1.2 + 1.7) - 0.5) * 2;
+          if (rr < lakeR) { isSea = true; h = -4 - (lakeR - rr) * 25; }
           else {
-            const H = S * 22;
-            h = 4 + H * Math.pow(Math.min(1, (rr - 1.4) / (C - 1.4)), 1.6) + R * nz * smooth01(0, 3, rr - 1.4);
-            h = Math.max(1 + (rr - 1.4) * 0.5, h);
+            const H = S * 22 * (1 + basy * Math.cos(th - bphi));       // 四周山地高低不一
+            const t = Math.min(1.25, (rr - lakeR) / (C - 1.0));
+            h = 4 + H * Math.pow(t, 1.5) + (R * nz + R * 0.3 * nzf) * smooth01(0, 3, rr - lakeR);
+            h = Math.max(1 + (rr - lakeR) * 0.5, h);
           }
         } else {
           // 南方臨海的模板
-          if (southSea) { isSea = true; h = seaDepthS; }
+          if (dist < 0) { isSea = true; h = -3 + dist * 45 - 2; }
           else {
             const fade = Math.min(1, dist / 2.5);
             if (T === 'parallel') {
-              // 坡度大而均勻、起伏小：河流平行向下
-              // 南北向拉長的起伏：形成許多平行的淺谷
               const nzl = (fbm(X * fq * 3.2, Y * fq * 0.35) - 0.5) * 2;
-              h = 3 + S * dist + R * nzl * fade;
+              h = 3 + S * dist + (R * nzl + R * 0.25 * nzf) * fade;
             } else if (T === 'trellis') {
-              // 褶皺山脈：軟硬岩互層呈帶狀（斜向），硬岩成嶺、軟岩成谷
-              const u = (Y * Math.cos(0.18) + X * Math.sin(0.18)) + 0.7 * Math.sin(X * 0.28 + 1.3);
-              const band = Math.sin(2 * Math.PI * (u + nz * 0.12) / 2.6);
-              let hard = smooth01(-0.05, 0.3, band);
+              const u = (wy * Math.cos(tang) + wx * Math.sin(tang)) + 0.7 * Math.sin(wx * 0.28 + 1.3);
+              const band = Math.sin(2 * Math.PI * (u / tper + (fbm(X * 0.08, Y * 0.08 + 9) - 0.5) * 0.6));
+              let hard = smooth01(-0.1, 0.35, band + nzf * 0.15);
               // 兩條橫切山嶺的破碎帶：主流從這裡穿過硬岩嶺（水口）
-              const g1 = Math.exp(-Math.pow((X - 8.0 - 1.2 * Math.sin(Y * 0.25)) / 0.55, 2));
-              const g2 = Math.exp(-Math.pow((X - 18.5 - 1.0 * Math.sin(Y * 0.3 + 2)) / 0.55, 2));
+              const g1 = Math.exp(-Math.pow((wx - g1x - 1.4 * Math.sin(Y * 0.25)) / 0.6, 2));
+              const g2 = Math.exp(-Math.pow((wx - g2x - 1.2 * Math.sin(Y * 0.3 + 2)) / 0.6, 2));
               const gap = Math.max(g1, g2);
               hard *= 1 - 0.8 * gap;
               k = SOFT + (HARD - SOFT) * hard;
-              h = 3 + S * dist + (R * 0.35 * hard + R * 0.2 * nz) * fade - gap * R * 0.3 * fade;
+              h = 3 + S * dist + (R * 0.35 * hard + R * 0.2 * nz + R * 0.12 * nzf) * fade - gap * R * 0.3 * fade;
             } else if (T === 'rectangular') {
-              // 堅硬岩體上發育兩組垂直節理（易蝕）
-              const u = X * ca + Y * sa, v = -X * sa + Y * ca;
-              const d = Math.min(jointDist(u, v, offA, 0), jointDist(v, u, offB, 50));
-              const j = 1 - smooth01(0.08, 0.22, d);
+              const ca = Math.cos(jang), sa = Math.sin(jang);
+              const u = wx * ca + wy * sa, v = -wx * sa + wy * ca;
+              const dA = joint(posA, u, v, 0, 0.40);
+              const dB = joint(posB, v, u, 50, 0.40);
+              const cd = Math.cos(jang + 0.78), sd = Math.sin(jang + 0.78);
+              const dD = joint(posD, wx * cd + wy * sd, -wx * sd + wy * cd, 90, 0.55);    // 少數斜向節理
+              const d = Math.min(dA, dB, dD);
+              const wJ = 0.12 + 0.08 * (fbm(X * 0.3 + 70, Y * 0.3) - 0.5) * 2;           // 寬窄不一
+              const j = 1 - smooth01(wJ * 0.6, wJ * 1.6, d);
               k = 0.35 + j * 3.5;
-              h = 3 + S * dist + (R * nz * 0.5 - j * 18) * fade;
+              h = 3 + S * dist + (R * nz * 0.5 + R * 0.2 * nzf - j * 18) * fade;
             } else {
-              // 樹枝狀：均質岩層、和緩坡度
-              h = 3 + S * dist + R * nz * fade;
+              h = 3 + S * dist + (R * nz + R * 0.15 * nzf) * fade;
             }
             h = Math.max(1 + dist * 0.5, h);
           }
@@ -439,6 +475,9 @@ function RiverSim(N) {
         kf[i] = isSea ? 1 : k;
       }
     }
+    rr = mulberry(p.seed * 77 + 5);
+    for (let i = 0; i < n; i++) ru[i] = rr();
+    work.fill(0);
     time = 0;
     route();
   }
@@ -496,19 +535,24 @@ function RiverSim(N) {
         push(j);
       }
     }
-    // 最陡下坡方向（在填平地表上）
+    // 下游方向：在所有下坡鄰格中，依坡度加權隨機選擇（每格的亂數固定、緩慢更新）
+    // 避免河道只沿網格的 8 個方向走成直線、以直角交會
+    const cs = new Float64Array(8), cj = new Int32Array(8), cd = new Float64Array(8);
     for (let i = 0; i < n; i++) {
       if (sea[i]) { rec[i] = i; recD[i] = dx; continue; }
       const cx = i % N, cy = (i / N) | 0;
-      let best = -1, bs = 0, bd = dx;
+      let m = 0, tot = 0;
       for (let k = 0; k < 8; k++) {
         const x = cx + DX[k], y = cy + DY[k];
         if (x < 0 || y < 0 || x >= N || y >= N) continue;
         const j = y * N + x;
         const s = (fill[i] - fill[j]) / DD[k];
-        if (s > bs) { bs = s; best = j; bd = DD[k]; }
+        if (s > 0) { const w = Math.pow(s, FLOWP); cs[m] = w; cj[m] = j; cd[m] = DD[k]; tot += w; m++; }
       }
-      rec[i] = best < 0 ? i : best; recD[i] = bd;
+      if (m === 0) { rec[i] = i; recD[i] = dx; continue; }
+      let pick = ru[i] * tot, c = 0;
+      while (c < m - 1 && pick > cs[c]) { pick -= cs[c]; c++; }
+      rec[i] = cj[c]; recD[i] = cd[c];
     }
     // 累積流量：由上游往下游
     const P = p.rain / 1000;
@@ -580,7 +624,7 @@ function RiverSim(N) {
     }
 
     // 搬運與堆積（由上游往下游）
-    qs.fill(0);
+    qs.fill(0); dep.fill(0);
     for (let k = n - 1; k >= 0; k--) {
       const i = order[k];
       if (sea[i]) continue;
@@ -595,6 +639,7 @@ function RiverSim(N) {
         const cap = Math.max(0, fill[i] - z[i]) + vin * dt / area;
         if (dz > cap) dz = cap;
         z[i] += dz;
+        dep[i] = dz;
         vin -= dz * area / dt;
       }
       qs[r] += vin;
@@ -625,6 +670,11 @@ function RiverSim(N) {
       rate[i] = (z[i] - zPrev[i]) / dt * 10000;
     }
 
+    const U0 = p.uplift / 1000 * dt;
+    for (let i = 0; i < n; i++) if (!sea[i]) work[i] += Math.max(0, ero[i]) + dep[i];
+    // 緩慢更新少數格子的流向亂數，河道會隨時間微幅擺動
+    const nre = Math.max(1, (n * 0.002) | 0);
+    for (let k = 0; k < nre; k++) ru[(rr() * n) | 0] = rr();
     time += dt;
     route();
   }
@@ -653,7 +703,12 @@ function RiverSim(N) {
   // 輸出兩張資料貼圖：前 n*4 = [高度, 東西坡, 南北坡, 河流強度]；後 n*4 = [水面高度, 變化率, 0, 0]
   function render(out) {
     const P0 = 2.0 * 1e4; // 以 2000mm 降水、100m 見方為一單位，各種網格門檻一致
-    for (let i = 0; i < n; i++) lq[i] = sea[i] ? 0 : Math.log10(Q[i] / P0);
+    // 河流只在切出河谷（或有堆積作用）後才浮現：累積 2～12 公尺地形變化逐漸顯現
+    for (let i = 0; i < n; i++) {
+      if (sea[i]) { lq[i] = 0; continue; }
+      const t = Math.min(1, Math.max(0, (work[i] - 2) / 10));
+      lq[i] = Math.log10(Q[i] / P0) - 3.0 * (1 - t * t * (3 - 2 * t));
+    }
     // 河流顯示寬度：大河向兩側擴展（僅供繪圖），寬度以公尺計，與網格大小無關
     const pen = 0.8 * dx / 100, passes = Math.max(2, Math.round(200 / dx));
     let a = lq, b = lq2;
@@ -811,7 +866,7 @@ const PRESET = {
   radial: { slope: 60, relief: 150, uplift: 0.5 },
   centripetal: { slope: 45, relief: 120, uplift: 0.3 },
   trellis: { slope: 25, relief: 160, uplift: 0.6 },
-  rectangular: { slope: 30, relief: 60, uplift: 0.5 },
+  rectangular: { slope: 30, relief: 60, uplift: 0.3 },
   annular: { slope: 45, relief: 50, uplift: 0.2 }
 };
 const LITHO = { trellis: 1, rectangular: 1, annular: 1 };
