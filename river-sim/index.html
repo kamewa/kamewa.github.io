@@ -80,6 +80,19 @@ button{font-family:inherit;color:var(--ink);cursor:pointer;border:none}
 #btnUplift svg{width:28px;height:28px}
 .hint{font-size:14px;color:var(--ink2);line-height:1.6;margin:10px 2px 4px}
 
+/* 地形模板 */
+#tpl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:2px 0 14px}
+.tpl{min-height:84px;border-radius:14px;background:rgba(255,255,255,.07);border:1.5px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 2px;font-size:15px;font-weight:500;
+  transition:background .2s,border-color .2s,transform .1s}
+.tpl svg{width:34px;height:34px;color:#9fe3d6}
+.tpl:active{transform:scale(.95)}
+.tpl.on{background:rgba(240,179,90,.18);border-color:var(--warm);color:#fff}
+.tpl.on svg{color:var(--warm)}
+.tpl.dice{background:transparent;border-style:dashed}
+.tpl.dice svg{color:var(--ink2)}
+#legend .row.litho{display:none}
+#legend.has-litho .row.litho{display:flex}
 /* 播放列 */
 #bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;
   background:var(--glass2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);
@@ -138,7 +151,17 @@ body.panel-off #toast{left:50%;max-width:min(760px,calc(100vw - 120px))}
 
 <aside id="panel">
   <div class="sec">
-    <h2><span data-i18n="secInit">初始地形</span><span class="note" data-i18n="noteInit">調整後會重新開始</span></h2>
+    <h2><span data-i18n="secInit">初始地形</span><span class="note" data-i18n="noteInit">選擇或調整後會重新開始</span></h2>
+    <div id="tpl">
+      <button class="tpl on" data-t="dendritic"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 37V22M20 22l-8-8M20 22l7-9M12 14l-4-8M12 14l3-9M27 13l-2-8M27 13l6-6M20 30l9-4"/></svg><span>樹枝狀</span></button>
+      <button class="tpl" data-t="parallel"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v32M16 4v32M24 4v32M32 4v32"/></svg><span>平行狀</span></button>
+      <button class="tpl" data-t="radial"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="3.5"/><path d="M20 13V3M20 27v10M13 20H3M27 20h10M15 15l-7-7M25 15l7-7M15 25l-7 7M25 25l7 7"/></svg><span>放射狀</span></button>
+      <button class="tpl" data-t="centripetal"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="4" fill="currentColor"/><path d="M20 3v11M20 37V26M3 20h11M37 20H26M7 7l8 8M33 7l-8 8M7 33l8-8M33 33l-8-8"/></svg><span>向心狀</span></button>
+      <button class="tpl" data-t="trellis"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 3v34M20 9H8M20 9h12M20 17H6M20 17h13M20 25H8M20 25h12M20 33H9M20 33h11"/></svg><span>格子狀</span></button>
+      <button class="tpl" data-t="rectangular"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v10h12v10h-8v14M28 3v8h-6M34 17h-12M28 23v8h-14"/></svg><span>矩形狀</span></button>
+      <button class="tpl" data-t="annular"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6a14 14 0 1 1-14 14M20 13a7 7 0 1 1-7 7M6 20H2M13 20H6M27 20h7M20 34v4"/></svg><span>環狀</span></button>
+      <button class="tpl dice" id="btnSeed"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="26" height="26" rx="6"/><circle cx="14" cy="14" r="1.8" fill="currentColor"/><circle cx="26" cy="26" r="1.8" fill="currentColor"/><circle cx="20" cy="20" r="1.8" fill="currentColor"/></svg><span>換一塊</span></button>
+    </div>
     <div class="ctl">
       <div class="top"><label data-i18n="slope">地表坡度</label><output id="oSlope"></output></div>
       <input type="range" id="slope" min="0" max="80" step="1" value="40">
@@ -149,7 +172,7 @@ body.panel-off #toast{left:50%;max-width:min(760px,calc(100vw - 120px))}
       <input type="range" id="relief" min="0" max="600" step="10" value="250">
       <div class="ends"><span data-i18n="smooth">平坦</span><span data-i18n="rugged">崎嶇</span></div>
     </div>
-    <button class="btn wide" id="btnSeed"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg><span data-i18n="newLand">換一塊地形</span></button>
+
   </div>
 
   <div class="sec">
@@ -201,6 +224,7 @@ body.panel-off #toast{left:50%;max-width:min(760px,calc(100vw - 120px))}
   <div data-i18n="elev">海拔高度</div>
   <div class="ramp"></div>
   <div class="nums"><span>0</span><span>1000</span><span>2000</span><span>3000 m</span></div>
+  <div class="row litho"><span><i style="background:#a9a7a2"></i><span data-i18n="lgHard">硬岩</span></span><span><i style="background:#c99a70"></i><span data-i18n="lgSoft">軟岩</span></span></div>
   <div class="row"><span><i style="background:#4a9be0"></i><span data-i18n="lgRiver">河流</span></span><span><i style="background:#5fb6c9"></i><span data-i18n="lgLake">湖泊</span></span><span><i style="background:#1d5a8c"></i><span data-i18n="lgSea">海</span></span></div>
 </div>
 
@@ -251,6 +275,7 @@ function RiverSim(N) {
   const rate = new Float32Array(n);    // 本步地表變化（公尺/萬年），預留給熱圖
   const zPrev = new Float64Array(n);
   const sea = new Uint8Array(n);
+  const kf = new Float32Array(n).fill(1);  // 岩石抗蝕性倍率
   const closed = new Uint8Array(n);
   const heap = new Int32Array(n);
   let hsize = 0;
@@ -265,6 +290,7 @@ function RiverSim(N) {
     rain: 2000,        // 年降水量（毫米）
     uplift: 0.6,       // 抬升速率（毫米/年）
     seed: 1,
+    template: 'dendritic',
     K: 4e-6,           // 侵蝕係數
     D: 0.08,           // 坡面擴散係數 m²/yr
     KL: 0.04,          // 側向侵蝕強度（每步）
@@ -304,25 +330,113 @@ function RiverSim(N) {
     };
   }
 
-  // ---------- 初始地形 ----------
+  // ---------- 初始地形：七種模板 ----------
+  // 每種模板設定：陸地高度 z、海或湖（侵蝕基準面）sea、岩石抗蝕性 kf（<1 硬岩，>1 軟岩）
+  const W = 25.6, C = W / 2;     // 地圖寬（公里）與中心
+  const HARD = 0.25, SOFT = 2.2;
+  function smooth01(a, b, t) { t = Math.min(1, Math.max(0, (t - a) / (b - a))); return t * t * (3 - 2 * t); }
   function generate() {
     const fbm = makeNoise(p.seed);
-    const base = 4 / N;  // 整張圖約 4 個大起伏
+    const rnd = mulberry(p.seed * 31 + 7);
+    const fq = 4 / W;  // 整張圖約 4 個大起伏
+    const T = p.template || 'dendritic';
+    const S = p.slope, R = p.relief;
+    // 矩形狀：兩組互相垂直的節理（略為旋轉，線段不完全連續）
+    const ang = 0.21, ca = Math.cos(ang), sa = Math.sin(ang), sp = 1.7;
+    const offA = [], offB = [];
+    for (let k = 0; k < 40; k++) { offA.push((rnd() - 0.5) * 0.5); offB.push((rnd() - 0.5) * 0.5); }
+    function jointDist(u, v, off, f2) {
+      const k = Math.round(u / sp);
+      const kk = ((k % 40) + 40) % 40;
+      const d = Math.abs(u - (k * sp + off[kk]));
+      // 節理只在部分路段發育
+      const on = fbm(v * 0.35 + k * 3.1, k * 7.7 + f2) > 0.42 ? 1 : 0;
+      return on ? d : 99;
+    }
     for (let y = 0; y < N; y++) {
       for (let x = 0; x < N; x++) {
         const i = y * N + x;
-        if (y < seaRows) {
-          sea[i] = 1;
-          z[i] = -3 - (seaRows - 1 - y) * (120 / seaRows);
+        const X = (x + 0.5) * dx / 1000, Y = (y + 0.5) * dx / 1000;    // 公里，Y=0 為南邊
+        const nz = (fbm(X * fq, Y * fq) - 0.5) * 2;
+        const rx = X - C, ry = Y - C, r = Math.hypot(rx, ry);
+        let h = 0, isSea = false, k = 1;
+        const coastY = seaRows * dx / 1000;
+        const dist = Y - coastY;                  // 距南方海岸（公里）
+        const southSea = y < seaRows;
+        const seaDepthS = -3 - (coastY - Y) * (120 / coastY);
+        if (T === 'radial' || T === 'annular') {
+          // 島嶼：四周是海
+          const Rs = 11.2;
+          if (r > Rs) { isSea = true; h = -3 - (r - Rs) * 60; }
+          else {
+            const fade = smooth01(0, 2.0, Rs - r);
+            if (T === 'radial') {
+              // 火山錐，山頂有火口
+              const H = S * 25;
+              const cone = H * Math.pow(Math.max(0, 1 - r / (Rs + 0.3)), 1.25);
+              const crater = 140 * Math.exp(-Math.pow(r / 0.7, 2)) ;
+              // 加入較細的起伏，避免河谷只沿網格的八個方向發育
+              const nz2 = (fbm(X * 0.7 + 40, Y * 0.7 + 40) - 0.5) * 2;
+              h = 3 + cone - crater + (R * 0.6 * nz + R * 0.5 * nz2) * fade;
+            } else {
+              // 穹丘：同心的硬岩、軟岩環
+              const H = S * 18;
+              h = 3 + H * Math.exp(-Math.pow(r / 6.5, 2)) + R * nz * fade * 0.5;
+              const ring = Math.sin(2 * Math.PI * (r + nz * 0.25) / 2.3);
+              const hard = smooth01(0.0, 0.35, ring);
+              k = SOFT + (HARD - SOFT) * hard;
+              h += hard * 45 * Math.exp(-Math.pow(r / 9, 2));
+            }
+            h = Math.max(1 + (Rs - r) * 0.5, h);
+          }
+        } else if (T === 'centripetal') {
+          // 盆地：四周高、中央低，中央的湖是侵蝕基準面
+          const rr = 0.55 * r + 0.45 * Math.max(Math.abs(rx), Math.abs(ry));
+          if (rr < 1.4) { isSea = true; h = -4 - (1.4 - rr) * 25; }
+          else {
+            const H = S * 22;
+            h = 4 + H * Math.pow(Math.min(1, (rr - 1.4) / (C - 1.4)), 1.6) + R * nz * smooth01(0, 3, rr - 1.4);
+            h = Math.max(1 + (rr - 1.4) * 0.5, h);
+          }
         } else {
-          sea[i] = 0;
-          const dist = (y - seaRows + 1) * dx / 1000; // 距海岸公里
-          const nz = (fbm(x * base * 1.0, y * base * 1.0) - 0.5) * 2;
-          // 近海岸起伏減弱，讓海岸線乾淨
-          const coastFade = Math.min(1, dist / 2.5);
-          let h = 3 + p.slope * dist + p.relief * nz * coastFade;
-          z[i] = Math.max(1 + dist * 0.5, h);
+          // 南方臨海的模板
+          if (southSea) { isSea = true; h = seaDepthS; }
+          else {
+            const fade = Math.min(1, dist / 2.5);
+            if (T === 'parallel') {
+              // 坡度大而均勻、起伏小：河流平行向下
+              // 南北向拉長的起伏：形成許多平行的淺谷
+              const nzl = (fbm(X * fq * 3.2, Y * fq * 0.35) - 0.5) * 2;
+              h = 3 + S * dist + R * nzl * fade;
+            } else if (T === 'trellis') {
+              // 褶皺山脈：軟硬岩互層呈帶狀（斜向），硬岩成嶺、軟岩成谷
+              const u = (Y * Math.cos(0.18) + X * Math.sin(0.18)) + 0.7 * Math.sin(X * 0.28 + 1.3);
+              const band = Math.sin(2 * Math.PI * (u + nz * 0.12) / 2.6);
+              let hard = smooth01(-0.05, 0.3, band);
+              // 兩條橫切山嶺的破碎帶：主流從這裡穿過硬岩嶺（水口）
+              const g1 = Math.exp(-Math.pow((X - 8.0 - 1.2 * Math.sin(Y * 0.25)) / 0.55, 2));
+              const g2 = Math.exp(-Math.pow((X - 18.5 - 1.0 * Math.sin(Y * 0.3 + 2)) / 0.55, 2));
+              const gap = Math.max(g1, g2);
+              hard *= 1 - 0.8 * gap;
+              k = SOFT + (HARD - SOFT) * hard;
+              h = 3 + S * dist + (R * 0.35 * hard + R * 0.2 * nz) * fade - gap * R * 0.3 * fade;
+            } else if (T === 'rectangular') {
+              // 堅硬岩體上發育兩組垂直節理（易蝕）
+              const u = X * ca + Y * sa, v = -X * sa + Y * ca;
+              const d = Math.min(jointDist(u, v, offA, 0), jointDist(v, u, offB, 50));
+              const j = 1 - smooth01(0.08, 0.22, d);
+              k = 0.35 + j * 3.5;
+              h = 3 + S * dist + (R * nz * 0.5 - j * 18) * fade;
+            } else {
+              // 樹枝狀：均質岩層、和緩坡度
+              h = 3 + S * dist + R * nz * fade;
+            }
+            h = Math.max(1 + dist * 0.5, h);
+          }
         }
+        sea[i] = isSea ? 1 : 0;
+        z[i] = h;
+        kf[i] = isSea ? 1 : k;
       }
     }
     time = 0;
@@ -424,7 +538,7 @@ function RiverSim(N) {
       if (r !== i) {
         const zr = z[r];
         if (z0 > zr) {
-          const F = K * dt * Math.sqrt(Q[i]) / recD[i];
+          const F = K * kf[i] * dt * Math.sqrt(Q[i]) / recD[i];
           zn = (z0 + F * zr) / (1 + F);
         }
       }
@@ -564,7 +678,7 @@ function RiverSim(N) {
         out[o + 3] = sea[i] ? 0 : blur[i];
         out[o2 + o] = sea[i] ? 0 : fill[i];
         out[o2 + o + 1] = rate[i];
-        out[o2 + o + 2] = 0; out[o2 + o + 3] = 0;
+        out[o2 + o + 2] = kf[i]; out[o2 + o + 3] = 0;
       }
     }
   }
@@ -580,7 +694,7 @@ function RiverSim(N) {
     return { time, maxZ, lakeFrac: lake / land };
   }
 
-  return { N, n, dx, seaRows, p, z, Q, fill, sea, generate, step, upliftEvent, render, stats,
+  return { N, n, dx, seaRows, p, z, Q, fill, sea, kf, generate, step, upliftEvent, render, stats,
     get time() { return time; } };
 }
 if (typeof module !== 'undefined') module.exports = RiverSim;
@@ -662,6 +776,15 @@ const STR = {
     tQual: q => `畫質已切換為「${q}」，模擬重新開始。`,
     tAuto: '畫面有些卡頓，已自動降低繪圖解析度以保持流暢。',
     qName: { std: '標準', high: '高畫質', uhd: '4K' },
+    tpl: {
+      dendritic: '<b>樹枝狀水系</b>：岩層性質均勻、坡度和緩的地區，支流從各個方向匯入主流，形狀像樹枝。這是最常見的水系型態。',
+      parallel: '<b>平行狀水系</b>：在坡度大而均勻的斜面上，河流幾乎互相平行地往下流。例如臺灣西部的許多河川，大致平行向西流入海。',
+      radial: '<b>放射狀水系</b>：火山或孤立的山峰，河流從中央的高處向四周流下。例如大屯火山群。注意山頂的火口湖，以及從山頂向四周切出的放射狀河谷。',
+      centripetal: '<b>向心狀水系</b>：盆地四周的河流都往中央低地匯集。例如臺北盆地。中央的湖就是這塊地形的侵蝕基準面。',
+      trellis: '<b>格子狀水系</b>：褶皺山脈中軟硬岩層互相交替。支流沿著容易侵蝕的軟岩谷地發育，再以近乎直角匯入橫切山嶺的主流。例如美國阿帕拉契山脈。<b>灰色</b>帶是硬岩，<b>土黃色</b>帶是軟岩。',
+      rectangular: '<b>矩形狀水系</b>：堅硬的岩體中有許多節理或斷層，這些裂隙比較容易被侵蝕，河流沿著它們流動，常出現直角轉彎。土黃色細線是節理。',
+      annular: '<b>環狀水系</b>：穹丘（地層向上拱起）被侵蝕後，軟硬岩層呈同心圓出露。河流沿著軟岩環繞行，再從缺口流出，形成環狀水系。例如美國南達科他州的黑山。'
+    },
     noGL: '這台電腦的瀏覽器無法使用 WebGL2 立體繪圖。<br>請改用最新版 Chrome 或 Edge 開啟。'
   }
 };
@@ -680,7 +803,18 @@ let renderScale = 1;           // 自動降級用
 let N = QUAL[qual].N;
 const S = 25.6;                // 地圖寬 25.6 公里
 const BASE = -700;             // 地塊底部（公尺）
-const params = { slope: 40, relief: 250, rain: 2000, uplift: 0.6, seed: 1 + Math.floor(Math.random() * 9999) };
+const params = { template: 'dendritic', slope: 40, relief: 250, rain: 2000, uplift: 0.6, seed: 1 + Math.floor(Math.random() * 9999) };
+// 各模板的建議初始參數
+const PRESET = {
+  dendritic: { slope: 40, relief: 250, uplift: 0.6 },
+  parallel: { slope: 70, relief: 90, uplift: 0.6 },
+  radial: { slope: 60, relief: 150, uplift: 0.5 },
+  centripetal: { slope: 45, relief: 120, uplift: 0.3 },
+  trellis: { slope: 25, relief: 160, uplift: 0.6 },
+  rectangular: { slope: 30, relief: 60, uplift: 0.5 },
+  annular: { slope: 45, relief: 50, uplift: 0.2 }
+};
+const LITHO = { trellis: 1, rectangular: 1, annular: 1 };
 let exag = 2;
 
 // ================= Worker =================
@@ -807,6 +941,12 @@ void main(){
     // 溪谷植被
     float rip = smoothstep(1.2, 2.2, d0.w) * (1.0 - smoothstep(1200.0, 2000.0, h));
     col = mix(col, vec3(0.26,0.47,0.24), rip * 0.4);
+    // 岩性：硬岩偏灰、軟岩偏土黃（讓學生看出岩層分布）
+    float kf = d1.z;
+    float hardM = smoothstep(0.9, 0.4, kf), softM = smoothstep(1.2, 2.0, kf);
+    float lm = (1.0 - smoothstep(1900.0, 2300.0, h)) * 0.42;
+    col = mix(col, vec3(0.62,0.62,0.60) * (0.9 + 0.2 * n2), hardM * lm);
+    col = mix(col, vec3(0.74,0.58,0.40) * (0.92 + 0.16 * n2), softM * lm);
     // 陡坡岩壁與層理
     vec3 rc = mix(vec3(0.46,0.41,0.37), vec3(0.62,0.59,0.55), n2);
     float strata = sin(h * 0.09 + n2 * 3.0) * 0.5 + 0.5;
@@ -893,13 +1033,17 @@ void main(){
   float b = fract((vHm + wob + 4000.0) / 260.0);
   vec3 a1 = vec3(0.66,0.56,0.42), a2 = vec3(0.52,0.42,0.33), a3 = vec3(0.74,0.66,0.52), a4 = vec3(0.45,0.38,0.32);
   vec3 col = b < 0.3 ? a1 : b < 0.48 ? a2 : b < 0.8 ? a3 : a4;
+  float cls = floor(vFace / 4.0 + 0.01);
+  if (cls > 0.5 && cls < 1.5) col = mix(vec3(0.70,0.69,0.66), vec3(0.58,0.57,0.55), b);       // 硬岩
+  else if (cls > 1.5) col = mix(vec3(0.70,0.50,0.38), vec3(0.62,0.44,0.33), b);              // 軟岩
   float fw = fwidth(along) + fwidth(vHm) * 0.001;
   float l = clamp(1.0 - fw * 40.0, 0.0, 1.0);
   col *= 0.92 + 0.16 * vnoise(vec2(along * 20.0, vHm * 0.05));
   col *= 1.0 - 0.10 * l * smoothstep(0.55, 0.9, vnoise(vec2(along * 90.0, vHm * 0.25)));  // 礫石
   col = mix(vec3(0.30,0.24,0.18), col, smoothstep(10.0, 40.0, below));
   col *= mix(0.62, 1.0, smoothstep(-700.0, 200.0, vHm));
-  float sh = vFace < 0.5 ? 1.0 : vFace < 1.5 ? 0.62 : vFace < 2.5 ? 0.82 : 0.72;
+  float fc = mod(vFace, 4.0);
+  float sh = fc < 0.5 ? 1.0 : fc < 1.5 ? 0.62 : fc < 2.5 ? 0.82 : 0.72;
   o = vec4(fogit(col * sh, vW), 1.0);
 }`;
 const wwallFS = `#version 300 es
@@ -910,7 +1054,7 @@ out vec4 o;
 void main(){
   float d = -vHm;
   vec3 col = mix(vec3(0.30,0.66,0.74), vec3(0.04,0.20,0.40), smoothstep(0.0, 120.0, d));
-  float sh = vFace < 0.5 ? 1.0 : 0.8;
+  float sh = mod(vFace, 4.0) < 0.5 ? 1.0 : 0.8;
   o = vec4(fogit(col * sh, vW), 0.55);
 }`;
 
@@ -1006,9 +1150,11 @@ function uploadFrame(data) {
     const i = edgeCell(f, j);
     const X = ((i % N) / (N - 1) - 0.5) * S, Z = (0.5 - Math.floor(i / N) / (N - 1)) * S;
     const h = data[i * 4];
+    const kf = data[n * 4 + i * 4 + 2];
+    const fc = f + 4 * (kf < 0.9 ? 1 : kf > 1.4 ? 2 : 0);   // 面朝向 + 岩性類別
     const v = ((f * N + j) * 2) * 5;
-    wd[v] = X; wd[v + 1] = h; wd[v + 2] = Z; wd[v + 3] = h; wd[v + 4] = f;
-    wd[v + 5] = X; wd[v + 6] = BASE; wd[v + 7] = Z; wd[v + 8] = h; wd[v + 9] = f;
+    wd[v] = X; wd[v + 1] = h; wd[v + 2] = Z; wd[v + 3] = h; wd[v + 4] = fc;
+    wd[v + 5] = X; wd[v + 6] = BASE; wd[v + 7] = Z; wd[v + 8] = h; wd[v + 9] = fc;
     const top = h < 0 ? 0 : h;
     ww[v] = X; ww[v + 1] = top; ww[v + 2] = Z; ww[v + 3] = h; ww[v + 4] = f;
     ww[v + 5] = X; ww[v + 6] = h; ww[v + 7] = Z; ww[v + 8] = h; ww[v + 9] = f;
@@ -1169,9 +1315,11 @@ const fmt = {
 };
 const outId = { slope: 'oSlope', relief: 'oRelief', rain: 'oRain', uplift: 'oUplift', exag: 'oExag' };
 let regenTimer = null;
+const shows = {};
 for (const k of Object.keys(fmt)) {
   const el = $(k);
   const show = () => { $(outId[k]).innerHTML = fmt[k](el.value); fillTrack(el); };
+  shows[k] = show;
   show();
   el.addEventListener('input', () => {
     show();
@@ -1215,6 +1363,19 @@ $('btnUplift').onclick = () => {
 $('btnView').onclick = () => Object.assign(camGoal, DEF_CAM);
 $('btnPanel').onclick = () => document.body.classList.toggle('panel-off');
 $('btnFull').onclick = () => { try { const p = !document.fullscreenElement ? document.documentElement.requestFullscreen?.() : document.exitFullscreen?.(); p?.catch?.(() => {}); } catch (e) {} };
+
+// 地形模板
+function setTemplate(tp) {
+  params.template = tp;
+  const pr = PRESET[tp];
+  for (const k of ['slope', 'relief', 'uplift']) { params[k] = pr[k]; $(k).value = pr[k]; shows[k](); }
+  document.querySelectorAll('#tpl .tpl[data-t]').forEach(x => x.classList.toggle('on', x.dataset.t === tp));
+  $('legend').classList.toggle('has-litho', !!LITHO[tp]);
+  setPlaying(false); startShown = true;
+  worker.postMessage({ type: 'regen', params });
+  toast(STR[LANG].tpl[tp] + '<br><span style="font-size:16px;color:#7a6a50">按「播放」開始演育，可用 ×4、×8 快轉。</span>', 16000);
+}
+document.querySelectorAll('#tpl .tpl[data-t]').forEach(b => b.onclick = () => setTemplate(b.dataset.t));
 
 // 畫質切換
 function markQual() { document.querySelectorAll('#qual .chip').forEach(x => x.classList.toggle('on', x.dataset.q === qual)); }
