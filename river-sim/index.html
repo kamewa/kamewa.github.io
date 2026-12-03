@@ -92,7 +92,7 @@ button{font-family:inherit;color:var(--ink);cursor:pointer;border:none}
 .tpl.dice{background:transparent;border-style:dashed}
 .tpl.dice svg{color:var(--ink2)}
 #legend .row.litho{display:none}
-#legend.has-litho .row.litho{display:flex}
+#legend.has-litho .row.litho{display:grid}
 /* 播放列：圖例右側一路延伸到畫面右緣，扁平、文字橫排 */
 :root{--barH:62px;--legendW:300px}
 #bar{position:fixed;left:calc(14px + var(--legendW) + 12px);right:14px;bottom:14px;height:var(--barH);display:flex;align-items:center;gap:8px;
@@ -118,9 +118,8 @@ button{font-family:inherit;color:var(--ink);cursor:pointer;border:none}
 #legend .nums span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
 #legend .nums span:first-child{transform:none}
 #legend .nums span:last-child{transform:translateX(-100%)}
-#legend .row{display:flex;justify-content:space-between;margin-top:8px}
-#legend .row > span{flex:1;white-space:nowrap}
-#legend .row > span:last-child{flex:none}
+#legend .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px}
+#legend .row > span{white-space:nowrap}
 #legend i{display:inline-block;width:18px;height:6px;border-radius:3px;vertical-align:middle;margin-right:6px}
 
 /* 提示 */
@@ -133,6 +132,9 @@ button{font-family:inherit;color:var(--ink);cursor:pointer;border:none}
 #toast b{color:#a2470d}
 #toast .x{margin-left:auto;flex:none;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.06);font-size:20px;color:#5a4a33}
 body.panel-off #toast{left:50%;max-width:min(760px,calc(100vw - 120px))}
+/* 選擇地形模板時的說明：放在地形展示區正中央 */
+#toast.center{top:calc((100vh - var(--barH) - 26px) / 2);transform:translate(-50%,-50%) scale(.96)}
+#toast.center.show{transform:translate(-50%,-50%) scale(1)}
 
 #err{position:fixed;inset:0;display:none;place-items:center;background:#0f1a1d;color:#fff;font-size:20px;text-align:center;padding:40px;line-height:1.8}
 @media (max-width:1100px){:root{--panelW:330px}#brand h1{font-size:26px}#brand img{height:48px}#clock .val{font-size:40px}#legend{display:none}#bar{left:14px}
@@ -1419,6 +1421,7 @@ function setPlaying(on) {
 }
 $('btnPlay').onclick = () => {
   setPlaying(!playing);
+  if (playing && $('toast').classList.contains('center')) hideToast();
   if (playing && !startShown && simTime < 1) { toast(T('tStart')); startShown = true; }
 };
 $('btnReset').onclick = () => { setPlaying(false); worker.postMessage({ type: 'regen', params }); startShown = false; hideToast(); };
@@ -1451,7 +1454,7 @@ function setTemplate(tp) {
   $('legend').classList.toggle('has-litho', !!LITHO[tp]);
   setPlaying(false); startShown = true;
   worker.postMessage({ type: 'regen', params });
-  toast(STR[LANG].tpl[tp] + '<br><span style="font-size:16px;color:#7a6a50">按「播放」開始演育，可用 ×4、×8 快轉。</span>', 16000);
+  toast(STR[LANG].tpl[tp] + '<br><span style="font-size:16px;color:#7a6a50">按「播放」開始演育，可用 ×4、×8 快轉。</span>', 16000, true);
 }
 document.querySelectorAll('#tpl .tpl[data-t]').forEach(b => b.onclick = () => setTemplate(b.dataset.t));
 
@@ -1469,8 +1472,10 @@ function setQual(q, announce) {
 document.querySelectorAll('#qual .chip').forEach(b => b.onclick = () => { if (b.dataset.q !== qual || renderScale < 1) setQual(b.dataset.q, true); });
 
 let toastTimer = null;
-function toast(html, ms = 9000) {
-  $('toastText').innerHTML = html; $('toast').classList.add('show');
+function toast(html, ms = 9000, center = false) {
+  $('toastText').innerHTML = html;
+  $('toast').classList.toggle('center', center);
+  $('toast').classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, ms);
 }
 function hideToast() { $('toast').classList.remove('show'); }
