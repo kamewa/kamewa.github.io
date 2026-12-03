@@ -93,6 +93,37 @@ button{font-family:inherit;color:var(--ink);cursor:pointer;border:none}
 .tpl.dice svg{color:var(--ink2)}
 #legend .row.litho{display:none}
 #legend.has-litho .row.litho{display:grid}
+/* 觀察工具列 */
+#tools{position:fixed;left:14px;top:132px;display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:20px;
+  background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);box-shadow:0 12px 34px rgba(0,0,0,.3)}
+.tool{width:74px;height:70px;border-radius:14px;background:rgba(255,255,255,.06);border:1.5px solid transparent;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:4px;font-size:15px;font-weight:500;transition:background .2s,transform .1s}
+.tool svg{width:30px;height:30px;color:#9fe3d6}
+.tool:active{transform:scale(.95)}
+.tool.on{background:var(--warm);color:#2a1a05;font-weight:700}
+.tool.on svg{color:#2a1a05}
+/* 資訊區（剖面圖、流域資料） */
+#info{position:fixed;left:calc(14px + var(--legendW) + 12px);bottom:calc(14px + var(--barH) + 12px);
+  width:min(760px,calc(100vw - var(--legendW) - var(--panelW) - 66px));background:rgba(250,247,240,.96);color:#2b2418;
+  border-radius:18px;padding:12px 16px 12px;box-shadow:0 16px 40px rgba(0,0,0,.3);display:none;z-index:5}
+body.panel-off #info{width:min(900px,calc(100vw - var(--legendW) - 52px))}
+#info.show{display:block}
+#info .ihead{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+#infoTitle{font-size:19px;font-weight:700;color:#7a3a0c}
+#info .isub{font-size:14px;color:#7a6a50}
+#info .ibtn{margin-left:auto;height:38px;padding:0 14px;border-radius:10px;background:rgba(0,0,0,.07);color:#5a4a33;font-size:15px}
+#info .x{flex:none;width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.07);font-size:18px;color:#5a4a33}
+#chart{display:block;width:100%;height:210px}
+#info.basin #chart,#info.basin #infoBase{display:none}
+#info:not(.basin) #basinText{display:none}
+#basinText{font-size:19px;line-height:1.7;padding:2px 2px 4px}
+#basinText b{font-size:26px;color:#a2470d;margin:0 4px}
+#basinText small{display:block;font-size:15px;color:#7a6a50}
+.pmark{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#ffd166;color:#3a2205;
+  font-weight:900;font-size:18px;display:none;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.4);pointer-events:none;border:2px solid #fff}
+.pmark.show{display:grid}
+#legend .row.contour-row{display:none}
+#legend.has-contour .row.contour-row{display:grid}
 /* 播放列：圖例右側一路延伸到畫面右緣，扁平、文字橫排 */
 :root{--barH:62px;--legendW:300px}
 #bar{position:fixed;left:calc(14px + var(--legendW) + 12px);right:14px;bottom:14px;height:var(--barH);display:flex;align-items:center;gap:8px;
@@ -137,7 +168,7 @@ body.panel-off #toast{left:50%;max-width:min(760px,calc(100vw - 120px))}
 #toast.center.show{transform:translate(-50%,-50%) scale(1)}
 
 #err{position:fixed;inset:0;display:none;place-items:center;background:#0f1a1d;color:#fff;font-size:20px;text-align:center;padding:40px;line-height:1.8}
-@media (max-width:1100px){:root{--panelW:330px}#brand h1{font-size:26px}#brand img{height:48px}#clock .val{font-size:40px}#legend{display:none}#bar{left:14px}
+@media (max-width:1100px){:root{--panelW:330px}#brand h1{font-size:26px}#brand img{height:48px}#clock .val{font-size:40px}#legend{display:none}#bar{left:14px}#info{left:14px;width:calc(100vw - var(--panelW) - 52px)}#tools{top:190px}
   #clock,body.panel-off #clock{right:auto;left:22px;top:92px;text-align:left}}
 @media (max-width:760px){:root{--panelW:290px}#brand p{display:none}#bar{gap:5px}#bar .btn span,#speed button[data-s="2"],#speed button[data-s="4"]{display:none}#btnPlay{min-width:60px!important}}
 </style>
@@ -230,11 +261,28 @@ body.panel-off #toast{left:50%;max-width:min(760px,calc(100vw - 120px))}
   </div>
 </aside>
 
+<div id="tools">
+  <button class="tool" data-tool="profile"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 24l6-9 5 5 6-11 9 15"/><path d="M3 27h26"/></svg><span data-i18n="tProfile">剖面</span></button>
+  <button class="tool" data-tool="basin"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9c4-4 9 1 13-3s8 2 9 6-3 9-1 13-7 4-11 2-10 1-11-4 3-9 1-14z"/><path d="M16 27V15l-5-5M16 15l6-5"/></svg><span data-i18n="tBasin">流域</span></button>
+  <button class="tool" data-tool="flow"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8c6 0 6 6 12 6s6 6 12 6"/><circle cx="9" cy="9" r="1.6" fill="currentColor"/><circle cx="17" cy="14.5" r="1.6" fill="currentColor"/><circle cx="24" cy="19" r="1.6" fill="currentColor"/><path d="M24 24l4-4-4-4"/></svg><span data-i18n="tFlow">流向</span></button>
+  <button class="tool" data-tool="contour"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="16" cy="16" rx="12" ry="9"/><ellipse cx="16" cy="16" rx="7.5" ry="5.5"/><ellipse cx="16" cy="16" rx="3" ry="2"/></svg><span data-i18n="tContour">等高線</span></button>
+</div>
+
+<div id="info">
+  <div class="ihead"><span id="infoTitle"></span><span class="isub" id="infoSub"></span>
+    <button class="ibtn" id="infoBase" data-i18n="baseNow">以目前為對照</button>
+    <button class="x" id="infoX" aria-label="close">✕</button></div>
+  <canvas id="chart"></canvas>
+  <div id="basinText"></div>
+</div>
+<div class="pmark" id="markA">A</div><div class="pmark" id="markB">B</div>
+
 <div id="legend">
   <div data-i18n="elev">海拔高度</div>
   <div class="ramp"></div>
   <div class="nums"><span style="left:0">0</span><span style="left:33.3%">1000</span><span style="left:66.7%">2000</span><span style="left:100%">3000 m</span></div>
   <div class="row litho"><span><i style="background:#a9a7a2"></i><span data-i18n="lgHard">硬岩</span></span><span><i style="background:#c99a70"></i><span data-i18n="lgSoft">軟岩</span></span><span></span></div>
+  <div class="row contour-row"><span><i style="background:#6b4a2e"></i><span id="lgContour">等高線</span></span><span></span><span></span></div>
   <div class="row"><span><i style="background:#4a9be0"></i><span data-i18n="lgRiver">河流</span></span><span><i style="background:#5fb6c9"></i><span data-i18n="lgLake">湖泊</span></span><span><i style="background:#1d5a8c"></i><span data-i18n="lgSea">海</span></span></div>
 </div>
 
@@ -289,6 +337,7 @@ function RiverSim(N) {
   const zPrev = new Float64Array(n);
   const sea = new Uint8Array(n);
   const kf = new Float32Array(n).fill(1);  // 岩石抗蝕性倍率
+  const lab = new Int32Array(n);           // 每格所屬流域（以河口格編號）
   const closed = new Uint8Array(n);
   const heap = new Int32Array(n);
   let hsize = 0;
@@ -576,6 +625,35 @@ function RiverSim(N) {
       const r = rec[i];
       if (r !== i) { Ar[r] += Ar[i]; Q[r] += Q[i]; }
     }
+    // 流域：由下游往上游，每格繼承下游格的河口編號
+    for (let k = 0; k < n; k++) {
+      const i = order[k];
+      if (sea[i]) { lab[i] = -1; continue; }
+      const r = rec[i];
+      lab[i] = (r === i || sea[r]) ? i : lab[r];
+    }
+  }
+
+  // 查詢某格所在流域：面積、主流長度、主流路徑（河口往上游）
+  function basinInfo(cell) {
+    if (cell < 0 || cell >= n || sea[cell]) return null;
+    const mouth = lab[cell];
+    const path = [mouth];
+    let c = mouth, len = 0;
+    for (let guard = 0; guard < n; guard++) {
+      const cx = c % N, cy = (c / N) | 0;
+      let best = -1;
+      for (let k = 0; k < 8; k++) {
+        const x = cx + DX[k], y = cy + DY[k];
+        if (x < 0 || y < 0 || x >= N || y >= N) continue;
+        const j = y * N + x;
+        if (rec[j] === c && j !== c && (best < 0 || Ar[j] > Ar[best])) best = j;
+      }
+      if (best < 0 || Ar[best] < 5e5) break;
+      len += recD[best];
+      path.push(best); c = best;
+    }
+    return { mouth, area: Ar[mouth] / 1e6, length: len / 1000, path };
   }
 
   // ---------- 一步演育 ----------
@@ -734,7 +812,7 @@ function RiverSim(N) {
       if (y > 0) { s += a[i - N]; w++; } if (y < N - 1) { s += a[i + N]; w++; }
       blur[i] = s / w;
     }
-    const o2 = n * 4;
+    const o2 = n * 4, o3 = n * 8;
     for (let y = 0; y < N; y++) {
       for (let x = 0; x < N; x++) {
         const i = y * N + x, o = i * 4;
@@ -745,8 +823,10 @@ function RiverSim(N) {
         out[o + 2] = (zu - zd) / ((y > 0 && y < N - 1 ? 2 : 1) * dx);
         out[o + 3] = sea[i] ? 0 : blur[i];
         out[o2 + o] = sea[i] ? 0 : fill[i];
-        out[o2 + o + 1] = rate[i];
-        out[o2 + o + 2] = kf[i]; out[o2 + o + 3] = 0;
+        out[o2 + o + 1] = sea[i] ? -9 : Math.log10(Ar[lab[i]] / 1e6);   // 所屬流域面積（log 平方公里）
+        out[o2 + o + 2] = kf[i];
+        out[o2 + o + 3] = lab[i];                                         // 所屬流域編號
+        out[o3 + i] = sea[i] ? -1 : rec[i];                               // 下游方向（給流向光點用）
       }
     }
   }
@@ -762,7 +842,7 @@ function RiverSim(N) {
     return { time, maxZ, lakeFrac: lake / land };
   }
 
-  return { N, n, dx, seaRows, p, z, Q, fill, sea, kf, generate, step, upliftEvent, render, stats,
+  return { N, n, dx, seaRows, p, z, Q, fill, sea, kf, lab, basinInfo, generate, step, upliftEvent, render, stats,
     get time() { return time; } };
 }
 if (typeof module !== 'undefined') module.exports = RiverSim;
@@ -808,7 +888,7 @@ onmessage = e => {
     sim = RiverSim(m.N);
     Object.assign(sim.p, m.params);
     applySpeed();
-    bufLen = sim.n * 8 * 4;
+    bufLen = sim.n * 9 * 4;
     pool = [new ArrayBuffer(bufLen), new ArrayBuffer(bufLen)];
     upLeft = 0; acc = 0;
     sim.generate(); frame();
@@ -824,6 +904,9 @@ onmessage = e => {
     running = m.on; last = 0;
   } else if (m.type === 'speed') {
     speed = m.s; applySpeed();
+  } else if (m.type === 'basin') {
+    const b = sim.basinInfo(m.cell);
+    postMessage({ type: 'basin', info: b, N: sim.N });
   } else if (m.type === 'upliftEvent') {
     upLeft += m.h; upStep = Math.max(upStep, m.h / 14);
   }
@@ -892,10 +975,11 @@ let simTime = 0, maxZ = 0;
 worker.onmessage = e => {
   const m = e.data;
   if (m.type === 'frame') {
-    if (m.N === N && gl) uploadFrame(new Float32Array(m.buf));
+    simTime = m.time; maxZ = m.maxZ;
+    if (m.N === N && gl) { const d = new Float32Array(m.buf); uploadFrame(d); keepCopies(d); }
     worker.postMessage({ type: 'ret', buf: m.buf }, [m.buf]);
-    simTime = m.time; maxZ = m.maxZ; updateClock();
-  }
+    updateClock();
+  } else if (m.type === 'basin') onBasin(m);
 };
 
 // ================= WebGL =================
@@ -959,6 +1043,7 @@ void main(){
 const terrainFS = `#version 300 es
 precision highp float; precision highp int;
 ${COMMON}
+uniform float uContour, uCInt, uBasin, uSel;
 in vec3 vW;
 out vec4 o;
 vec3 ramp(float h){
@@ -1042,6 +1127,34 @@ void main(){
   if (riv > 0.0) {
     vec3 wn = normalize(vec3((vnoise(q * 60.0 + uTime * 0.8) - 0.5) * 0.3, 1.0, (vnoise(q.yx * 55.0 - uTime * 0.7) - 0.5) * 0.3));
     c += riv * (vec3(0.03,0.07,0.12) + pow(max(dot(reflect(-SUN, wn), V), 0.0), 40.0) * 0.45);
+  }
+  // ---- 觀察工具：流域上色與分水嶺 ----
+  if (h >= 0.0 && uBasin > 0.5) {
+    vec2 pp = clamp(cp, vec2(0.0), vec2(float(uN - 1)) - 0.001);
+    ivec2 i0 = ivec2(floor(pp)); vec2 f = pp - vec2(i0); ivec2 mx = ivec2(uN - 1);
+    vec4 Ls = vec4(texelFetch(uT1, i0, 0).w, texelFetch(uT1, min(i0 + ivec2(1,0), mx), 0).w,
+                   texelFetch(uT1, min(i0 + ivec2(0,1), mx), 0).w, texelFetch(uT1, min(i0 + ivec2(1,1), mx), 0).w);
+    vec4 w = vec4((1.0-f.x)*(1.0-f.y), f.x*(1.0-f.y), (1.0-f.x)*f.y, f.x*f.y);
+    float Ln = f.x < 0.5 ? (f.y < 0.5 ? Ls.x : Ls.z) : (f.y < 0.5 ? Ls.y : Ls.w);
+    float m = dot(w, vec4(equal(Ls, vec4(Ln))));
+    float big = smoothstep(-0.5, 0.3, d1.y);
+    vec3 bc = 0.55 + 0.42 * cos(6.2831 * (hash(vec2(Ln * 0.013, Ln * 0.0071)) + vec3(0.0, 0.33, 0.67)));
+    if (uSel >= 0.0) {
+      float s = smoothstep(0.35, 0.65, dot(w, vec4(equal(Ls, vec4(uSel)))));
+      c = mix(c * 0.45 + vec3(0.04), c * 1.06 + vec3(0.07, 0.05, 0.0), s);
+    } else c = mix(c, c * 0.45 + bc * 0.62, 0.6 * big);
+    if (!all(equal(Ls, vec4(Ls.x)))) {
+      float line = 1.0 - smoothstep(0.0, (fwidth(m) + 1e-3) * 1.6, abs(m - 0.5));
+      c = mix(c, vec3(1.0, 0.98, 0.92), line * 0.95 * max(big, 0.3));
+    }
+  }
+  // ---- 觀察工具：等高線 ----
+  if (uContour > 0.5 && h > 0.0) {
+    float cl = h / uCInt, fw1 = max(fwidth(cl), 1e-4);
+    float l1 = 1.0 - smoothstep(0.5, 1.3, abs(fract(cl + 0.5) - 0.5) / fw1);
+    float cl5 = h / (uCInt * 5.0), fw5 = max(fwidth(cl5), 1e-4);
+    float l5 = 1.0 - smoothstep(0.9, 1.9, abs(fract(cl5 + 0.5) - 0.5) / fw5);
+    c = mix(c, vec3(0.30, 0.19, 0.10), max(l1 * 0.5, l5 * 0.9));
   }
   o = vec4(fogit(c, vW), 1.0);
 }`;
@@ -1264,8 +1377,17 @@ function eyePos(c) {
 // 觸控與滑鼠
 const ptrs = new Map();
 let lastPinch = null;
-canvas.addEventListener("pointerdown", e => { try { canvas.setPointerCapture(e.pointerId); } catch (er) {} ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button }); lastPinch = null; });
-canvas.addEventListener('pointerup', e => { ptrs.delete(e.pointerId); lastPinch = null; });
+canvas.addEventListener("pointerdown", e => {
+  try { canvas.setPointerCapture(e.pointerId); } catch (er) {}
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button, t0: performance.now(), mv: 0 }); lastPinch = null;
+  toolPointerDown(e);
+});
+canvas.addEventListener('pointerup', e => {
+  const p = ptrs.get(e.pointerId);
+  ptrs.delete(e.pointerId); lastPinch = null;
+  if (toolPointerUp(e)) return;
+  if (p && p.mv < 8 && performance.now() - p.t0 < 600 && ptrs.size === 0 && p.b === 0) onTap(e.clientX, e.clientY);
+});
 canvas.addEventListener('pointercancel', e => { ptrs.delete(e.pointerId); lastPinch = null; });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 // 移動地形：手指往哪拖，地形就往哪移（沿螢幕平面）
@@ -1287,7 +1409,8 @@ let moveMode = false, showcase = false;
 canvas.addEventListener('pointermove', e => {
   const p = ptrs.get(e.pointerId); if (!p) return;
   const dx = e.clientX - p.x, dy = e.clientY - p.y;
-  p.x = e.clientX; p.y = e.clientY;
+  p.x = e.clientX; p.y = e.clientY; p.mv += Math.abs(dx) + Math.abs(dy);
+  if (toolPointerMove(e)) return;
   if (ptrs.size === 1) {
     if (moveMode || p.b === 2 || p.b === 1 || e.shiftKey) pan(dx, dy);
     else {
@@ -1363,6 +1486,10 @@ function draw(now) {
     if (P.u.uS) gl.uniform1f(P.u.uS, S);
     if (P.u.uT0) gl.uniform1i(P.u.uT0, 0);
     if (P.u.uT1) gl.uniform1i(P.u.uT1, 1);
+    if (P === P_T) {
+      gl.uniform1f(P.u.uContour, tool.contour ? 1 : 0); gl.uniform1f(P.u.uCInt, contourInt);
+      gl.uniform1f(P.u.uBasin, tool.basin ? 1 : 0); gl.uniform1f(P.u.uSel, tool.basin ? selLab : -1);
+    }
   };
   setU(P_T); gl.bindVertexArray(G.vao); gl.drawElements(gl.TRIANGLES, G.idxCount, gl.UNSIGNED_INT, 0);
   setU(P_WL); gl.bindVertexArray(G.vaoWall); gl.drawElements(gl.TRIANGLES, G.wallCount, gl.UNSIGNED_INT, 0);
@@ -1370,6 +1497,7 @@ function draw(now) {
   setU(P_W); gl.bindVertexArray(G.vao); gl.drawElements(gl.TRIANGLES, G.idxCount, gl.UNSIGNED_INT, 0);
   setU(P_WW); gl.bindVertexArray(G.vaoWW); gl.drawElements(gl.TRIANGLES, G.wallCount, gl.UNSIGNED_INT, 0);
   gl.depthMask(true);
+  drawTools(VP, fdt);
 }
 
 // ================= 介面 =================
@@ -1482,9 +1610,407 @@ function hideToast() { $('toast').classList.remove('show'); }
 $('toastX').onclick = hideToast;
 window.addEventListener('keydown', e => { if (e.code === 'Space' && e.target.tagName !== 'INPUT') { e.preventDefault(); $('btnPlay').click(); } });
 
+// =====
+// ================= 觀察工具：剖面、流域、流向、等高線 =================
+const tool = { profile: false, basin: false, flow: false, contour: false };
+let Hc = null, Rv = null, Rec = null, spawn = null, spawnN = 0, cpuN = 0;   // 主執行緒保留的資料副本
+let lastVP = null;
+let selLab = -1, selCell = -1, trunk = null, basinTimer = 0;
+let prof = null, drawing = null;
+let contourInt = 100, savedCam = null;
+
+// 每次收到新資料時保留需要的副本
+function keepCopies(data) {
+  const n = N * N;
+  if (cpuN !== n) {
+    Hc = new Float32Array(n); Rv = new Float32Array(n); Rec = new Int32Array(n); spawn = new Int32Array(n);
+    cpuN = n; resetTools();
+  }
+  spawnN = 0;
+  for (let i = 0; i < n; i++) {
+    Hc[i] = data[i * 4]; Rv[i] = data[i * 4 + 3]; Rec[i] = data[n * 8 + i];
+    if (Rv[i] > 2.35 && Hc[i] > 0) spawn[spawnN++] = i;
+  }
+  const mz = Math.max(100, maxZ);
+  contourInt = [10, 20, 25, 50, 100, 200, 250, 500].find(v => v >= mz / 14) || 500;   // 全圖約 12～14 條
+  $('lgContour').textContent = `等高線 每 ${contourInt} 公尺`;
+  if (prof) updateProfile(false);
+}
+function resetTools() {
+  prof = null; drawing = null; selLab = -1; selCell = -1; trunk = null;
+  $('info').classList.remove('show'); markA.classList.remove('show'); markB.classList.remove('show');
+  for (let i = 0; i < P_N; i++) pc[i] = -1;
+}
+
+// 世界座標 ↔ 網格
+const cellOfXZ = (x, z) => [(x / S + 0.5) * (N - 1), (0.5 - z / S) * (N - 1)];
+const xzOfCell = i => [((i % N) / (N - 1) - 0.5) * S, (0.5 - Math.floor(i / N) / (N - 1)) * S];
+function hAt(x, z) {            // 公尺，雙線性
+  if (!Hc) return 0;
+  let [u, v] = cellOfXZ(x, z);
+  if (u < 0 || v < 0 || u > N - 1 || v > N - 1) return -1e9;
+  const i0 = Math.min(N - 2, Math.floor(u)), j0 = Math.min(N - 2, Math.floor(v)), fu = u - i0, fv = v - j0;
+  const a = Hc[j0 * N + i0], b = Hc[j0 * N + i0 + 1], c = Hc[(j0 + 1) * N + i0], d = Hc[(j0 + 1) * N + i0 + 1];
+  return (a * (1 - fu) + b * fu) * (1 - fv) + (c * (1 - fu) + d * fu) * fv;
+}
+const yOf = hm => Math.max(hm, 0) * 0.001 * exag;
+
+// 4x4 反矩陣
+function inv4(m) {
+  const a = m, o = new Float32Array(16);
+  const b00 = a[0] * a[5] - a[1] * a[4], b01 = a[0] * a[6] - a[2] * a[4], b02 = a[0] * a[7] - a[3] * a[4],
+    b03 = a[1] * a[6] - a[2] * a[5], b04 = a[1] * a[7] - a[3] * a[5], b05 = a[2] * a[7] - a[3] * a[6],
+    b06 = a[8] * a[13] - a[9] * a[12], b07 = a[8] * a[14] - a[10] * a[12], b08 = a[8] * a[15] - a[11] * a[12],
+    b09 = a[9] * a[14] - a[10] * a[13], b10 = a[9] * a[15] - a[11] * a[13], b11 = a[10] * a[15] - a[11] * a[14];
+  let det = b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06;
+  if (!det) return null; det = 1 / det;
+  o[0] = (a[5] * b11 - a[6] * b10 + a[7] * b09) * det; o[1] = (a[2] * b10 - a[1] * b11 - a[3] * b09) * det;
+  o[2] = (a[13] * b05 - a[14] * b04 + a[15] * b03) * det; o[3] = (a[10] * b04 - a[9] * b05 - a[11] * b03) * det;
+  o[4] = (a[6] * b08 - a[4] * b11 - a[7] * b07) * det; o[5] = (a[0] * b11 - a[2] * b08 + a[3] * b07) * det;
+  o[6] = (a[14] * b02 - a[12] * b05 - a[15] * b01) * det; o[7] = (a[8] * b05 - a[10] * b02 + a[11] * b01) * det;
+  o[8] = (a[4] * b10 - a[5] * b08 + a[7] * b06) * det; o[9] = (a[1] * b08 - a[0] * b10 - a[3] * b06) * det;
+  o[10] = (a[12] * b04 - a[13] * b02 + a[15] * b00) * det; o[11] = (a[9] * b02 - a[8] * b04 - a[11] * b00) * det;
+  o[12] = (a[5] * b07 - a[4] * b09 - a[6] * b06) * det; o[13] = (a[0] * b09 - a[1] * b07 + a[2] * b06) * det;
+  o[14] = (a[13] * b01 - a[12] * b03 - a[14] * b00) * det; o[15] = (a[8] * b03 - a[9] * b01 + a[10] * b00) * det;
+  return o;
+}
+const mv4 = (m, v) => [0, 1, 2, 3].map(r => m[r] * v[0] + m[4 + r] * v[1] + m[8 + r] * v[2] + m[12 + r] * v[3]);
+// 點選地形：沿視線前進，找到第一個碰到地表（或水面）的位置
+function pick(cx, cy) {
+  if (!lastVP || !Hc) return null;
+  const r = canvas.getBoundingClientRect();
+  const x = (cx - r.left) / r.width * 2 - 1, y = 1 - (cy - r.top) / r.height * 2;
+  const inv = inv4(lastVP); if (!inv) return null;
+  let p0 = mv4(inv, [x, y, -1, 1]), p1 = mv4(inv, [x, y, 1, 1]);
+  p0 = p0.map(v => v / p0[3]); p1 = p1.map(v => v / p1[3]);
+  const d = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
+  const L = Math.hypot(d[0], d[1], d[2]); const st = 0.04 / L;
+  let prev = 0;
+  for (let t = 0; t < 1; t += st) {
+    const px = p0[0] + d[0] * t, py = p0[1] + d[1] * t, pz = p0[2] + d[2] * t;
+    const g = hAt(px, pz);
+    if (g > -1e8 && py <= yOf(g)) {
+      let lo = prev, hi = t;
+      for (let k = 0; k < 14; k++) {
+        const m = (lo + hi) / 2, qx = p0[0] + d[0] * m, qy = p0[1] + d[1] * m, qz = p0[2] + d[2] * m;
+        if (qy <= yOf(hAt(qx, qz))) hi = m; else lo = m;
+      }
+      const X = p0[0] + d[0] * hi, Z = p0[2] + d[2] * hi;
+      const [u, v] = cellOfXZ(X, Z);
+      const cell = Math.round(v) * N + Math.round(u);
+      return { x: X, z: Z, cell };
+    }
+    prev = t;
+  }
+  return null;
+}
+function project(x, y, z) {
+  if (!lastVP) return null;
+  const c = mv4(lastVP, [x, y, z, 1]);
+  if (c[3] <= 0) return null;
+  const r = canvas.getBoundingClientRect();
+  return [r.left + (c[0] / c[3] * 0.5 + 0.5) * r.width, r.top + (0.5 - c[1] / c[3] * 0.5) * r.height];
+}
+
+// ---------- 剖面 ----------
+function sampleLine(a, b) {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const M = 220, d = [], h = [], riv = [];
+  for (let k = 0; k <= M; k++) {
+    const t = k / M, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t;
+    d.push(L * t); h.push(hAt(x, z));
+    const [u, v] = cellOfXZ(x, z); const i = Math.round(v) * N + Math.round(u);
+    riv.push(i >= 0 && i < N * N && Rv[i] > 2.6 && Hc[i] > 0 ? 1 : 0);
+  }
+  return { d, h, riv };
+}
+function traceDown(cell) {
+  const cells = [];
+  let c = cell, guard = 0;
+  while (c >= 0 && guard++ < N * 4) { cells.push(c); if (Hc[c] < 0) break; const r = Rec[c]; if (r === c || r < 0) break; c = r; }
+  return cells;
+}
+function sampleRiver(cell) {
+  const cells = traceDown(cell);
+  const d = [], h = [], riv = []; let acc = 0;
+  for (let k = 0; k < cells.length; k++) {
+    if (k) { const a = xzOfCell(cells[k - 1]), b = xzOfCell(cells[k]); acc += Math.hypot(a[0] - b[0], a[1] - b[1]); }
+    d.push(acc); h.push(Hc[cells[k]]); riv.push(0);
+  }
+  return { d, h, riv, cells };
+}
+function updateProfile(rebase) {
+  if (!prof) return;
+  const s = prof.type === 'line' ? sampleLine(prof.a, prof.b) : sampleRiver(prof.cell);
+  prof.cur = s;
+  if (rebase || !prof.base) prof.base = { d: s.d.slice(), h: s.h.slice() };
+  if (prof.type === 'river') prof.pts = s.cells.map(i => xzOfCell(i));
+  drawChart();
+}
+function startProfile(p) {
+  prof = { type: 'line', a: [p.x, p.z], b: [p.x, p.z] };
+}
+function showInfo(kind) {
+  $('info').classList.add('show'); $('info').classList.toggle('basin', kind === 'basin');
+}
+function drawChart() {
+  if (!prof || !prof.cur) return;
+  const cv = $('chart'), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const W = cv.clientWidth, H = cv.clientHeight; if (!W) return;
+  if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const { d, h, riv } = prof.cur, base = prof.base;
+  const Dmax = Math.max(0.1, d[d.length - 1], base ? base.d[base.d.length - 1] : 0);
+  let hmin = 0, hmax = 50;
+  for (const v of h) { hmin = Math.min(hmin, v); hmax = Math.max(hmax, v); }
+  if (base) for (const v of base.h) { hmin = Math.min(hmin, v); hmax = Math.max(hmax, v); }
+  hmax *= 1.12; hmin = Math.min(hmin, -hmax * 0.06);
+  const L = 58, R = 14, T = 10, B = 26, pw = W - L - R, ph = H - T - B;
+  const X = v => L + v / Dmax * pw, Y = v => T + (hmax - v) / (hmax - hmin) * ph;
+  // 格線與刻度
+  g.font = '13px "Noto Sans TC",sans-serif'; g.fillStyle = '#7a6a50'; g.strokeStyle = 'rgba(90,70,40,.13)'; g.lineWidth = 1;
+  const step = [50, 100, 200, 250, 500, 1000][[50, 100, 200, 250, 500, 1000].findIndex(s => (hmax - hmin) / s <= 6)] || 1000;
+  g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let v = Math.ceil(hmin / step) * step; v <= hmax; v += step) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - R, Y(v)); g.stroke(); g.fillText(v + '', L - 6, Y(v)); }
+  g.save(); g.translate(14, T + ph / 2); g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.fillText('海拔（公尺）', 0, 0); g.restore();
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  const ks = Dmax > 16 ? 4 : Dmax > 6 ? 2 : Dmax > 2.5 ? 1 : 0.5;
+  for (let v = 0; v <= Dmax + 1e-6; v += ks) g.fillText(v + (v === 0 ? '' : ''), X(v), H - B + 6);
+  g.textAlign = 'right'; g.fillText('距離（公里）', W - R, H - B + 6);
+  // 海
+  g.fillStyle = 'rgba(40,110,170,.30)'; g.fillRect(L, Y(0), pw, Math.max(0, Y(hmin) - Y(0)));
+  g.strokeStyle = 'rgba(40,110,170,.7)'; g.beginPath(); g.moveTo(L, Y(0)); g.lineTo(W - R, Y(0)); g.stroke();
+  // 地形（現在）
+  const grad = g.createLinearGradient(0, Y(hmax), 0, Y(hmin));
+  grad.addColorStop(0, '#9c8a68'); grad.addColorStop(0.5, '#7e9a5a'); grad.addColorStop(1, '#5d4a36');
+  g.beginPath(); g.moveTo(X(d[0]), Y(hmin));
+  for (let k = 0; k < d.length; k++) g.lineTo(X(d[k]), Y(h[k]));
+  g.lineTo(X(d[d.length - 1]), Y(hmin)); g.closePath(); g.fillStyle = grad; g.globalAlpha = 0.85; g.fill(); g.globalAlpha = 1;
+  // 對照（畫線當下）
+  if (base) {
+    g.setLineDash([6, 5]); g.strokeStyle = '#7a6a50'; g.lineWidth = 2; g.beginPath();
+    for (let k = 0; k < base.d.length; k++) k ? g.lineTo(X(base.d[k]), Y(base.h[k])) : g.moveTo(X(base.d[k]), Y(base.h[k]));
+    g.stroke(); g.setLineDash([]);
+  }
+  g.strokeStyle = '#3a2a18'; g.lineWidth = 2.5; g.beginPath();
+  for (let k = 0; k < d.length; k++) k ? g.lineTo(X(d[k]), Y(h[k])) : g.moveTo(X(d[k]), Y(h[k]));
+  g.stroke();
+  // 河流位置（橫剖面）
+  g.fillStyle = '#2e7fd0';
+  for (let k = 1; k < d.length - 1; k++) if (riv[k] && h[k] <= h[k - 1] && h[k] <= h[k + 1]) {
+    const x = X(d[k]), y = Y(h[k]); g.beginPath(); g.moveTo(x, y - 3); g.lineTo(x - 7, y - 15); g.lineTo(x + 7, y - 15); g.closePath(); g.fill();
+  }
+  // 端點標示
+  g.font = 'bold 15px "Noto Sans TC",sans-serif'; g.fillStyle = '#a2470d'; g.textBaseline = 'top';
+  g.textAlign = 'left'; g.fillText(prof.type === 'line' ? 'A' : '起點', L + 4, T + 2);
+  g.textAlign = 'right'; g.fillText(prof.type === 'line' ? 'B' : '河口', W - R - 4, T + 2);
+  // 垂直誇張
+  const vex = (Dmax * 1000 / pw) / ((hmax - hmin) / ph);
+  $('infoSub').textContent = `${prof.type === 'line' ? '' : '沿著水流一路到河口・'}虛線＝對照時的地形・垂直誇張約 ×${vex < 10 ? vex.toFixed(1) : Math.round(vex)}`;
+}
+$('infoBase').onclick = () => updateProfile(true);
+$('infoX').onclick = () => {
+  if (prof) { prof = null; markA.classList.remove('show'); markB.classList.remove('show'); }
+  if (selLab >= 0) { selLab = -1; selCell = -1; trunk = null; }
+  $('info').classList.remove('show');
+};
+const markA = $('markA'), markB = $('markB');
+
+// ---------- 流域 ----------
+const PALETTE_NOTE = 0;
+function queryBasin(cell) { worker.postMessage({ type: 'basin', cell }); }
+function onBasin(m) {
+  if (m.N !== N || !tool.basin || selCell < 0) return;
+  const b = m.info;
+  if (!b) { selLab = -1; trunk = null; return; }
+  selLab = b.mouth; trunk = b.path.map(i => xzOfCell(i));
+  $('infoTitle').textContent = '流域';
+  $('infoSub').textContent = '黃線是主流，白線是分水嶺';
+  $('basinText').innerHTML = `流域面積<b>${b.area < 10 ? b.area.toFixed(1) : Math.round(b.area).toLocaleString()}</b>平方公里　主流長度<b>${b.length.toFixed(1)}</b>公里
+    <small>播放時，分水嶺會隨河流向源侵蝕而移動；點其他地方可以換一個流域，點海面取消選擇。</small>`;
+  showInfo('basin');
+}
+
+// ---------- 流向光點 ----------
+const P_N = 2400;
+const pc = new Int32Array(P_N).fill(-1), pt = new Float32Array(P_N), pa = new Float32Array(P_N);
+const pbuf = new Float32Array(P_N * 4);
+let P_PT, P_RB, ptVAO, ptBuf, rbVAO, rbBuf;
+function initToolGL() {
+  P_PT = prog(`#version 300 es
+  precision highp float;
+  layout(location=0) in vec4 aP;
+  uniform mat4 uVP; uniform float uPS;
+  out float vA;
+  void main(){ gl_Position = uVP * vec4(aP.xyz, 1.0); gl_PointSize = clamp(uPS / gl_Position.w, 4.0, 18.0); vA = aP.w; }`,
+  `#version 300 es
+  precision highp float;
+  in float vA; out vec4 o;
+  void main(){ float r = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.05, r); o = vec4(vec3(1.0, 0.98, 0.86) * a * vA, a * vA); }`);
+  P_RB = prog(`#version 300 es
+  precision highp float;
+  layout(location=0) in vec3 aP;
+  uniform mat4 uVP;
+  void main(){ gl_Position = uVP * vec4(aP, 1.0); }`,
+  `#version 300 es
+  precision highp float;
+  uniform vec4 uCol; out vec4 o;
+  void main(){ o = uCol; }`);
+  ptVAO = gl.createVertexArray(); gl.bindVertexArray(ptVAO);
+  ptBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, ptBuf); gl.bufferData(gl.ARRAY_BUFFER, pbuf.byteLength, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+  rbVAO = gl.createVertexArray(); gl.bindVertexArray(rbVAO);
+  rbBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, rbBuf); gl.bufferData(gl.ARRAY_BUFFER, 4096 * 2 * 3 * 4, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+}
+function updateParticles(dt) {
+  if (!Hc || !spawnN) return 0;
+  const dk = S / (N - 1);
+  const count = Math.round(Math.max(120, Math.min(P_N, spawnN * 0.16)));   // 光點不要太密，才看得出在移動
+  let m = 0;
+  for (let i = 0; i < count; i++) {
+    if (pc[i] < 0 || Rv[pc[i]] < 2.0) { pc[i] = spawn[(Math.random() * spawnN) | 0]; pt[i] = Math.random(); pa[i] = 0; }
+    let c = pc[i];
+    const v = (0.35 + 0.28 * Math.min(2.5, Math.max(0, Rv[c] - 2.2))) / dk;   // 格／秒
+    pt[i] += dt * v; pa[i] = Math.min(1, pa[i] + dt * 2.5);
+    let dead = false;
+    while (pt[i] >= 1) {
+      pt[i] -= 1; const r = Rec[c];
+      if (r < 0 || r === c || Hc[r] < 0) { dead = true; break; }
+      c = r;
+    }
+    if (dead) { pc[i] = -1; continue; }
+    pc[i] = c;
+    const r = Rec[c] >= 0 ? Rec[c] : c;
+    const A = xzOfCell(c), Bp = xzOfCell(r), t = pt[i];
+    const x = A[0] + (Bp[0] - A[0]) * t, z = A[1] + (Bp[1] - A[1]) * t;
+    const hm = Hc[c] + (Hc[r] - Hc[c]) * t;
+    pbuf[m * 4] = x; pbuf[m * 4 + 1] = yOf(Math.max(hm, 0)) + 0.012 * exag + 0.01; pbuf[m * 4 + 2] = z;
+    pbuf[m * 4 + 3] = pa[i] * Math.min(1, (Rv[c] - 2.0) * 2);
+    m++;
+  }
+  return m;
+}
+// 地表上的彩帶（剖面線、主流）
+const rbData = new Float32Array(4096 * 2 * 3);
+function ribbon(pts, wKm) {
+  const n = Math.min(pts.length, 4096);
+  if (n < 2) return 0;
+  for (let k = 0; k < n; k++) {
+    const p = pts[k], a = pts[Math.max(0, k - 1)], b = pts[Math.min(n - 1, k + 1)];
+    let tx = b[0] - a[0], tz = b[1] - a[1]; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
+    const nx = -tz * wKm, nz = tx * wKm;
+    const y = yOf(hAt(p[0], p[1])) + 0.015 * exag + 0.02;
+    rbData.set([p[0] + nx, y, p[1] + nz, p[0] - nx, y, p[1] - nz], k * 6);
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, rbBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, rbData, 0, n * 6);
+  return n * 2;
+}
+function densify(a, b, M) { const o = []; for (let k = 0; k <= M; k++) o.push([a[0] + (b[0] - a[0]) * k / M, a[1] + (b[1] - a[1]) * k / M]); return o; }
+function drawTools(VP, fdt) {
+  lastVP = VP;
+  const wk = cam.dist * 0.0028;
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+  const strip = (pts, col, w) => {
+    const c = ribbon(pts, w); if (!c) return;
+    gl.useProgram(P_RB.p); gl.uniformMatrix4fv(P_RB.u.uVP, false, VP); gl.uniform4fv(P_RB.u.uCol, col);
+    gl.bindVertexArray(rbVAO); gl.drawArrays(gl.TRIANGLE_STRIP, 0, c);
+  };
+  // 主流
+  if (tool.basin && trunk && trunk.length > 1) { strip(trunk, [0.2, 0.12, 0.02, 0.55], wk * 1.9); strip(trunk, [1.0, 0.82, 0.35, 1.0], wk * 1.1); }
+  // 剖面線
+  if (prof) {
+    const pts = prof.type === 'line' ? densify(prof.a, prof.b, 200) : (prof.pts || []);
+    strip(pts, [0.2, 0.12, 0.02, 0.6], wk * 1.9); strip(pts, [1.0, 0.82, 0.4, 1.0], wk * 1.1);
+    const pa0 = prof.type === 'line' ? prof.a : pts[0], pb0 = prof.type === 'line' ? prof.b : pts[pts.length - 1];
+    for (const [el, p] of [[markA, pa0], [markB, pb0]]) {
+      const s = p && project(p[0], yOf(hAt(p[0], p[1])) + 0.05, p[1]);
+      el.classList.toggle('show', !!s);
+      if (s) { el.style.transform = `translate(${s[0]}px,${s[1] - 26}px)`; el.textContent = el === markA ? (prof.type === 'line' ? 'A' : '起') : (prof.type === 'line' ? 'B' : '口'); }
+    }
+  }
+  // 流向光點
+  if (tool.flow) {
+    const m = updateParticles(fdt);
+    if (m) {
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      gl.useProgram(P_PT.p); gl.uniformMatrix4fv(P_PT.u.uVP, false, VP); gl.uniform1f(P_PT.u.uPS, canvas.height * 0.26);
+      gl.bindVertexArray(ptVAO); gl.bindBuffer(gl.ARRAY_BUFFER, ptBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, pbuf, 0, m * 4);
+      gl.drawArrays(gl.POINTS, 0, m);
+    }
+  }
+  gl.depthMask(true);
+  // 播放時定期更新所選流域的資料（流域會因襲奪、向源侵蝕而改變）
+  if (tool.basin && selCell >= 0 && playing) { basinTimer += fdt; if (basinTimer > 1) { basinTimer = 0; queryBasin(selCell); } }
+}
+
+// ---------- 點擊與拖曳 ----------
+function onTap(cx, cy) {
+  const hit = pick(cx, cy);
+  if (tool.basin) {
+    if (!hit || Hc[hit.cell] < 0) { selLab = -1; selCell = -1; trunk = null; $('info').classList.remove('show'); return; }
+    selCell = hit.cell; queryBasin(hit.cell);
+  } else if (tool.profile) {
+    if (!hit || Hc[hit.cell] < 0) return;
+    prof = { type: 'river', cell: hit.cell }; updateProfile(true);
+    $('infoTitle').textContent = '沿河縱剖面'; showInfo('profile'); drawChart();
+  }
+}
+function toolPointerDown(e) {
+  if (tool.profile && !moveMode && e.button === 0 && ptrs.size === 1) {
+    const hit = pick(e.clientX, e.clientY);
+    if (hit) { drawing = { x0: e.clientX, y0: e.clientY, hit }; return true; }
+  }
+  return false;
+}
+function toolPointerMove(e) {
+  if (!drawing) return false;
+  if (ptrs.size !== 1) { drawing = null; return false; }
+  if (Math.hypot(e.clientX - drawing.x0, e.clientY - drawing.y0) < 10 && !drawing.started) return true;
+  const hit = pick(e.clientX, e.clientY);
+  if (hit) {
+    if (!drawing.started) { drawing.started = true; startProfile(drawing.hit); $('infoTitle').textContent = '地形橫剖面'; showInfo('profile'); }
+    prof.b = [hit.x, hit.z]; updateProfile(true);
+  }
+  return true;
+}
+function toolPointerUp(e) {
+  if (drawing) { const was = drawing.started; drawing = null; if (was) { updateProfile(true); return true; } }
+  return false;
+}
+
+// ---------- 工具按鈕 ----------
+const TOOL_TIP = {
+  profile: '<b>剖面</b>：在地形上用單指<b>拖曳畫一條線</b>，下方會出現橫剖面；<b>點一下</b>河流或山坡，會出現從那裡一路流到河口的<b>沿河縱剖面</b>。播放時剖面會即時變化，虛線是對照用的原本地形。雙指可以旋轉、縮放。',
+  basin: '<b>流域</b>：不同顏色是不同河川的流域，白線是<b>分水嶺</b>。點一下地形，會選出那個流域並標出主流。',
+  flow: '<b>流向</b>：光點沿著河道往下游移動，看出<b>水往哪裡流</b>、支流在哪裡匯入主流。',
+  contour: '<b>等高線</b>：已轉成由上往下看的地圖視角。細線每 X 公尺一條，粗線每 5X 公尺一條；<b>線越密，坡越陡</b>。河流會穿過等高線的「V」字尖端，尖端指向上游。'
+};
+function setTool(k, on) {
+  tool[k] = on;
+  document.querySelector(`.tool[data-tool="${k}"]`).classList.toggle('on', on);
+  if (on && (k === 'profile' || k === 'basin')) {
+    const other = k === 'profile' ? 'basin' : 'profile';
+    if (tool[other]) setTool(other, false);
+    if (moveMode) $('btnMove').click();
+  }
+  if (k === 'profile' && !on) { prof = null; drawing = null; markA.classList.remove('show'); markB.classList.remove('show'); if (!tool.basin) $('info').classList.remove('show'); }
+  if (k === 'basin' && !on) { selLab = -1; selCell = -1; trunk = null; if (!tool.profile) $('info').classList.remove('show'); }
+  if (k === 'flow' && !on) pc.fill(-1);
+  if (k === 'contour') {
+    $('legend').classList.toggle('has-contour', on);
+    if (on) { savedCam = { ...camGoal }; Object.assign(camGoal, { pitch: 1.45, dist: 44, tx: 0, ty: 0, tz: 0.6 }); camGoal.yaw = Math.round(camGoal.yaw / (2 * Math.PI)) * 2 * Math.PI; }
+    else if (savedCam) { Object.assign(camGoal, savedCam); savedCam = null; }
+  }
+  if (on) toast(TOOL_TIP[k].replace(/5X/g, (contourInt * 5) + ' ').replace(/每 X/g, '每 ' + contourInt + ' '), 11000);
+}
+document.querySelectorAll('.tool').forEach(b => b.onclick = () => setTool(b.dataset.tool, !tool[b.dataset.tool]));
+window.addEventListener('resize', () => drawChart());
+
 // 啟動
 if (gl) {
-  try { initPrograms(); requestAnimationFrame(draw); }
+  try { initPrograms(); initToolGL(); requestAnimationFrame(draw); }
   catch (err) { console.error(err); const er = $('err'); er.style.display = 'grid'; er.textContent = String(err.message || err); }
 }
 setQual(qual, false);
