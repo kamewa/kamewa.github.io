@@ -40,7 +40,7 @@ body.panel-off #clock{right:26px}
 
 /* 控制台 */
 :root{--panelW:380px}
-#panel{position:fixed;top:14px;right:14px;bottom:110px;width:var(--panelW);background:var(--glass);
+#panel{position:fixed;top:14px;right:14px;bottom:calc(14px + var(--barH) + 12px);width:var(--panelW);background:var(--glass);
   backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
   border:1px solid var(--line);border-radius:22px;padding:18px 20px 20px;overflow-y:auto;overscroll-behavior:contain;
   transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .35s;box-shadow:0 18px 50px rgba(0,0,0,.35)}
@@ -93,21 +93,24 @@ button{font-family:inherit;color:var(--ink);cursor:pointer;border:none}
 .tpl.dice svg{color:var(--ink2)}
 #legend .row.litho{display:none}
 #legend.has-litho .row.litho{display:flex}
-/* 播放列 */
-#bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;
+/* 播放列：圖例右側一路延伸到畫面右緣，扁平、文字橫排 */
+:root{--barH:62px;--legendW:300px}
+#bar{position:fixed;left:calc(14px + var(--legendW) + 12px);right:14px;bottom:14px;height:var(--barH);display:flex;align-items:center;gap:8px;
   background:var(--glass2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);
-  border-radius:24px;padding:10px 12px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
-#bar .btn{min-height:62px;min-width:62px;border-radius:18px;font-size:17px;padding:0 16px}
-#bar .btn svg{width:26px;height:26px}
-#btnPlay{min-width:150px!important;background:var(--accent)!important;color:#08221e!important;font-weight:700;font-size:20px!important;border:none!important}
+  border-radius:20px;padding:0 8px;box-shadow:0 18px 50px rgba(0,0,0,.35);overflow:hidden}
+#bar .btn{height:48px;min-height:48px;min-width:48px;border-radius:14px;font-size:17px;padding:0 16px;white-space:nowrap;flex:none}
+#bar .btn svg{width:22px;height:22px;flex:none}
+#bar .btn.on{background:var(--warm);color:#2a1a05;border-color:transparent;font-weight:700}
+#btnPlay{min-width:128px!important;background:var(--accent)!important;color:#08221e!important;font-weight:700;font-size:19px!important;border:none!important}
 #btnPlay.playing{background:#e9eeec!important}
-.sep{width:1px;align-self:stretch;background:var(--line);margin:4px 4px}
-#speed{display:flex;gap:4px;background:rgba(0,0,0,.22);border-radius:16px;padding:4px}
-#speed button{min-width:54px;min-height:54px;border-radius:12px;background:transparent;font-size:18px;font-weight:700;color:var(--ink2)}
+.sep{width:1px;height:32px;background:var(--line);margin:0 4px;flex:none}
+.grow{flex:1;min-width:8px}
+#speed{display:flex;gap:3px;background:rgba(0,0,0,.22);border-radius:14px;padding:3px;flex:none}
+#speed button{min-width:50px;height:42px;border-radius:11px;background:transparent;font-size:17px;font-weight:700;color:var(--ink2)}
 #speed button.on{background:rgba(255,255,255,.18);color:#fff}
 
 /* 圖例 */
-#legend{position:fixed;left:22px;bottom:22px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+#legend{position:fixed;left:14px;bottom:14px;width:var(--legendW);background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
   border:1px solid var(--line);border-radius:16px;padding:12px 16px;font-size:14px;color:var(--ink2);pointer-events:none}
 #legend .ramp{width:190px;height:12px;border-radius:6px;margin:6px 0 3px;
   background:linear-gradient(90deg,#548c47 0%,#4d803f 10%,#6b8547 30%,#94855a 47%,#876e54 63%,#8c837a 80%,#f2f4f6 100%)}
@@ -127,9 +130,9 @@ button{font-family:inherit;color:var(--ink);cursor:pointer;border:none}
 body.panel-off #toast{left:50%;max-width:min(760px,calc(100vw - 120px))}
 
 #err{position:fixed;inset:0;display:none;place-items:center;background:#0f1a1d;color:#fff;font-size:20px;text-align:center;padding:40px;line-height:1.8}
-@media (max-width:1100px){:root{--panelW:330px}#brand h1{font-size:26px}#brand img{height:48px}#clock .val{font-size:40px}#legend{display:none}
+@media (max-width:1100px){:root{--panelW:330px}#brand h1{font-size:26px}#brand img{height:48px}#clock .val{font-size:40px}#legend{display:none}#bar{left:14px}
   #clock,body.panel-off #clock{right:auto;left:22px;top:92px;text-align:left}}
-@media (max-width:760px){:root{--panelW:290px}#brand p{display:none}#bar{gap:6px;padding:8px}#bar .btn span,#speed button[data-s="2"],#speed button[data-s="4"]{display:none}#btnPlay{min-width:70px!important}}
+@media (max-width:760px){:root{--panelW:290px}#brand p{display:none}#bar{gap:5px}#bar .btn span,#speed button[data-s="2"],#speed button[data-s="4"]{display:none}#btnPlay{min-width:60px!important}}
 </style>
 </head>
 <body>
@@ -234,6 +237,9 @@ body.panel-off #toast{left:50%;max-width:min(760px,calc(100vw - 120px))}
   <div id="speed">
     <button data-s="1" class="on">×1</button><button data-s="2">×2</button><button data-s="4">×4</button><button data-s="8">×8</button>
   </div>
+  <div class="grow"></div>
+  <button class="btn" id="btnShow" title="展示"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg><span data-i18n="show">展示</span></button>
+  <button class="btn" id="btnMove" title="移動"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><span data-i18n="move">移動</span></button>
   <div class="sep"></div>
   <button class="btn" id="btnPanel" title="控制台"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg><span data-i18n="panel">控制台</span></button>
   <button class="btn" id="btnFull" title="全螢幕"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -1251,24 +1257,32 @@ function eyePos(c) {
 // 觸控與滑鼠
 const ptrs = new Map();
 let lastPinch = null;
-canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button }); lastPinch = null; });
+canvas.addEventListener("pointerdown", e => { try { canvas.setPointerCapture(e.pointerId); } catch (er) {} ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button }); lastPinch = null; });
 canvas.addEventListener('pointerup', e => { ptrs.delete(e.pointerId); lastPinch = null; });
 canvas.addEventListener('pointercancel', e => { ptrs.delete(e.pointerId); lastPinch = null; });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
+// 移動地形：手指往哪拖，地形就往哪移（沿螢幕平面）
 function pan(dx, dy) {
-  const k = camGoal.dist * 0.0018;
-  const sy = Math.sin(camGoal.yaw), cy = Math.cos(camGoal.yaw);
-  camGoal.tx += (-dx * cy - dy * sy) * k;
-  camGoal.tz += (dx * sy - dy * cy) * k;
-  camGoal.tx = Math.max(-S / 2, Math.min(S / 2, camGoal.tx));
-  camGoal.tz = Math.max(-S / 2, Math.min(S / 2, camGoal.tz));
+  const k = 0.72 * camGoal.dist / Math.max(300, canvas.clientHeight);
+  const cp = Math.cos(camGoal.pitch), sp = Math.sin(camGoal.pitch), sy = Math.sin(camGoal.yaw), cy = Math.cos(camGoal.yaw);
+  // 相機右方向與上方向
+  const rx = cy, rz = -sy;
+  const ux = -sp * sy, uy = cp, uz = -sp * cy;
+  camGoal.tx += (-dx * rx + dy * ux) * k;
+  camGoal.ty += (dy * uy) * k;
+  camGoal.tz += (-dx * rz + dy * uz) * k;
+  const lim = S * 0.9;
+  camGoal.tx = Math.max(-lim, Math.min(lim, camGoal.tx));
+  camGoal.tz = Math.max(-lim, Math.min(lim, camGoal.tz));
+  camGoal.ty = Math.max(-8, Math.min(10, camGoal.ty));
 }
+let moveMode = false, showcase = false;
 canvas.addEventListener('pointermove', e => {
   const p = ptrs.get(e.pointerId); if (!p) return;
   const dx = e.clientX - p.x, dy = e.clientY - p.y;
   p.x = e.clientX; p.y = e.clientY;
   if (ptrs.size === 1) {
-    if (p.b === 2 || e.shiftKey) pan(dx, dy);
+    if (moveMode || p.b === 2 || p.b === 1 || e.shiftKey) pan(dx, dy);
     else {
       camGoal.yaw -= dx * 0.0055;
       camGoal.pitch = Math.max(0.12, Math.min(1.45, camGoal.pitch + dy * 0.0045));
@@ -1318,6 +1332,8 @@ function draw(now) {
   requestAnimationFrame(draw);
   perf(now);
   resize();
+  const fdt = Math.min(0.1, (now - (draw.last || now)) / 1000); draw.last = now;
+  if (showcase && ptrs.size === 0) camGoal.yaw += fdt * 0.22;   // 約 28 秒轉一圈
   for (const k of ['yaw', 'pitch', 'dist', 'tx', 'ty', 'tz']) cam[k] += (camGoal[k] - cam[k]) * 0.18;
   const panelOn = !document.body.classList.contains('panel-off');
   const lx = panelOn ? $('panel').offsetWidth / window.innerWidth * 0.95 : 0;
@@ -1415,7 +1431,9 @@ $('btnUplift').onclick = () => {
   toast(STR[LANG].tUplift(upH), 14000);
   if (!playing) setPlaying(true);
 };
-$('btnView').onclick = () => Object.assign(camGoal, DEF_CAM);
+$('btnView').onclick = () => { const y = camGoal.yaw; Object.assign(camGoal, DEF_CAM); camGoal.yaw = DEF_CAM.yaw + Math.round((y - DEF_CAM.yaw) / (2 * Math.PI)) * 2 * Math.PI; };
+$('btnShow').onclick = () => { showcase = !showcase; $('btnShow').classList.toggle('on', showcase); };
+$('btnMove').onclick = () => { moveMode = !moveMode; $('btnMove').classList.toggle('on', moveMode); canvas.style.cursor = moveMode ? 'move' : ''; };
 $('btnPanel').onclick = () => document.body.classList.toggle('panel-off');
 $('btnFull').onclick = () => { try { const p = !document.fullscreenElement ? document.documentElement.requestFullscreen?.() : document.exitFullscreen?.(); p?.catch?.(() => {}); } catch (e) {} };
 
