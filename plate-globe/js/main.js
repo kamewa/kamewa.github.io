@@ -1,10 +1,11 @@
 import { createGlobe } from './globe.js';
 import { createHazards, DEPTH_CLASSES, AGE_CLASSES, quakeRadius, vtypeZh } from './hazards.js';
 import { plumeMesh, quakePoints, slabMesh } from './interior.js';
+import { PRESETS, greatCircle, along, computeSection, drawSection, sectionCSV } from './section.js';
 import { createKinematics, unit, lonlat, mulMV, transpose, dirName, R_KM } from './motion.js';
 
 const $ = id => document.getElementById(id);
-const VERSION = '5';
+const VERSION = '6';
 const PX_PER_CM = 6;   // arrow length on screen per cm/yr
 
 // ---------------------------------------------------------------- palettes
@@ -46,7 +47,7 @@ const HOME = { lon: 121, lat: 15, dist: 3.9 };
 // ---------------------------------------------------------------- state
 const S = {
   data: null, globe: null, mode: '14', classMode: 3, labels: true, english: false,
-  view: 'now', sel: null, feature: null, teeth: true, dirty: true, HZ: createHazards(), K: null, mstate: null, click: null,
+  view: 'now', sec: { open: false, pick: null, a: null, b: null, s: null, data: null }, sel: null, feature: null, teeth: true, dirty: true, HZ: createHazards(), K: null, mstate: null, click: null,
   mo: { arrows: false, ref: null, hot: false, sim: false, t: 0, playing: false, speed: 2 }, auto: false, anim: null, present: false, quality: 'auto',
   vel: { lon: 0, lat: 0 },
 };
@@ -268,6 +269,7 @@ function drawArrows() {
   const st = motionState();
   const kmpp = g.kmPerPixel();
   if (S.view === 'interior') { drawInteriorLabels(ctx); }
+  drawSectionLine(ctx);
   if (S.mo.arrows && S.view !== 'interior') {
     // densest sample set whose spacing is still >= ~92 px (longer than a 10 cm/yr arrow)
     const spacing = [11.3, 5.6, 2.8];
@@ -456,6 +458,76 @@ function applyModelVis() {
   $('btn-solo').textContent = S.solo ? '取消單獨觀察' : '單獨觀察';
   $('btn-solo').classList.toggle('on', S.solo);
   S.dirty = true;
+}
+
+// ---------------------------------------------------------------- depth section
+function openSection(on = true) {
+  S.sec.open = on;
+  document.body.classList.toggle('sec', on);
+  $('section').hidden = !on; $('btn-sec').classList.toggle('on', on);
+  if (on) { if (S.mo.sim) setSim(false); if (!S.sec.s) startPick(); else renderSection(); }
+  else { S.sec.pick = null; document.body.classList.remove('picking'); }
+  S.dirty = true;
+}
+function startPick() {
+  S.sec.pick = 'A'; S.sec.a = S.sec.b = null; S.sec.s = null; S.sec.data = null;
+  document.body.classList.add('picking');
+  $('sec-hint').hidden = false;
+  $('sec-hint').textContent = '在地球上點選剖面的起點 A，再點選終點 B；也可以從左上方選一條預設剖面。';
+  $('sec-title').textContent = '地底剖面'; $('sec-preset').value = '';
+  S.dirty = true;
+}
+function setSection(a, b) {
+  try { S.sec.s = greatCircle(a, b); }
+  catch (e) { toast(e.message); startPick(); return; }
+  S.sec.a = a; S.sec.b = b; S.sec.pick = null; document.body.classList.remove('picking');
+  buildSection();
+}
+function buildSection() {
+  if (!S.sec.s) return;
+  const opt = { width: +$('sec-width').value, maxDepth: +$('sec-depth').value, slab: $('sec-slab').checked, plume: $('sec-plume').checked };
+  S.sec.data = computeSection(S.sec.s, opt, S.HZ.visible(), S.slabs, S.data2.hotspots, PLUME_LIST, (lo, la) => S.globe.heightAt(lo, la));
+  $('sec-title').textContent = `地底剖面 A–B（長 ${Math.round(S.sec.s.len).toLocaleString()} 公里）`;
+  $('sec-hint').hidden = true;
+  renderSection(); S.dirty = true;
+}
+function renderSection() {
+  if (!S.sec.data) return;
+  const cv = $('sec-canvas');
+  drawSection(cv, S.sec.data, cv.clientWidth, cv.clientHeight, Math.min(2, window.devicePixelRatio || 1));
+}
+function download(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function drawSectionLine(ctx) {
+  if (!S.sec.open) return;
+  const g = S.globe;
+  const mark = (ll, label) => {
+    const p = g.project(ll[0], ll[1], 0.008); if (p.facing < 0.05) return;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 6, 0, 7); ctx.fillStyle = '#ffd23f'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#1a1400'; ctx.stroke();
+    ctx.font = '800 15px "Noto Sans TC",sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(4,8,18,.9)'; ctx.strokeText(label, p.x + 9, p.y - 9); ctx.fillStyle = '#ffd23f'; ctx.fillText(label, p.x + 9, p.y - 9);
+  };
+  const s = S.sec.s;
+  if (s) {
+    const n = 120, w = +$('sec-width').value;
+    const path = (off, dash, col, lw) => {
+      ctx.setLineDash(dash); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
+      let pen = false;
+      for (let i = 0; i <= n; i++) {
+        const p3 = along(s, s.len * i / n, off), lo = Math.atan2(p3[0], p3[2]) * 180 / Math.PI, la = Math.asin(p3[1]) * 180 / Math.PI;
+        const p = g.project(lo, la, 0.008);
+        if (p.facing < 0.05) { pen = false; continue; }
+        pen ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); pen = true;
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+    };
+    path(w, [5, 5], 'rgba(255,210,63,.6)', 1.4); path(-w, [5, 5], 'rgba(255,210,63,.6)', 1.4);
+    path(0, [], 'rgba(4,8,18,.8)', 5); path(0, [], '#ffd23f', 2.6);
+  }
+  if (S.sec.a) mark(S.sec.a, 'A');
+  if (S.sec.b) mark(S.sec.b, 'B');
 }
 
 // ---------------------------------------------------------------- labels
@@ -647,6 +719,12 @@ function setupPointer() {
 
 function clickAt(x, y) {
   const r = $('globe').getBoundingClientRect();
+  if (S.sec.open && S.sec.pick) {
+    const ll = S.globe.pick(x - r.left, y - r.top); if (!ll) return;
+    if (S.sec.pick === 'A') { S.sec.a = [ll.lon, ll.lat]; S.sec.pick = 'B'; $('sec-hint').textContent = '已選起點 A，請再點選終點 B。'; S.dirty = true; }
+    else setSection(S.sec.a, [ll.lon, ll.lat]);
+    return;
+  }
   if (!animOn()) {
     const hit = S.HZ.pick(x - r.left, y - r.top);
     if (hit) { showFeature(hit); return; }
@@ -676,6 +754,7 @@ function toast(msg, ms = 2600) {
 function showScene(sc) {
   if (S.mo.sim) setSim(false);
   if (S.view !== 'now') setView('now');
+  if (S.sec.open) openSection(false);
   S.auto = false; $('btn-auto').classList.remove('on');
   $('scene-card').classList.remove('collapsed');
   if (sc.mode !== S.mode) setMode(sc.mode);
@@ -700,6 +779,20 @@ function setPresent(on) {
 function setupUI() {
   $('menu-btn').onclick = () => document.body.classList.toggle('drawer-open');
   $('sel-mode').onchange = e => setMode(e.target.value);
+  $('btn-sec').onclick = () => openSection(!S.sec.open);
+  $('sec-x').onclick = () => openSection(false);
+  $('sec-draw').onclick = () => startPick();
+  $('sec-preset').innerHTML = '<option value="">預設剖面…</option>' + PRESETS.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+  $('sec-preset').onchange = e => {
+    const p = PRESETS.find(x => x.id === e.target.value); if (!p) return;
+    setSection(p.a, p.b); $('sec-preset').value = p.id;
+    const m = along(S.sec.s, S.sec.s.len / 2);
+    flyTo({ lon: Math.atan2(m[0], m[2]) * 180 / Math.PI, lat: Math.asin(m[1]) * 180 / Math.PI, dist: Math.max(1.6, Math.min(2.6, 1.3 + S.sec.s.len / 2500)) });
+  };
+  for (const id of ['sec-width', 'sec-depth', 'sec-slab', 'sec-plume']) $(id).onchange = () => buildSection();
+  $('sec-png').onclick = () => { if (!S.sec.data) return toast('請先畫出剖面'); $('sec-canvas').toBlob(b => download(b, '地底剖面.png')); };
+  $('sec-csv').onclick = () => { if (!S.sec.data) return toast('請先畫出剖面'); download(new Blob([sectionCSV(S.sec.data)], { type: 'text/csv;charset=utf-8' }), '地底剖面震源.csv'); };
+  new ResizeObserver(() => renderSection()).observe($('sec-canvas'));
   $('tab-now').onclick = () => setView('now');
   $('tab-interior').onclick = () => setView('interior');
   $('rng-surf').oninput = e => { S.globe.st.surfAlpha = +e.target.value / 100; $('surf-val').textContent = e.target.value + '%'; S.dirty = true; };
@@ -719,8 +812,8 @@ function setupUI() {
   };
   $('chk-quakes').onchange = e => setHaz('quakes', e.target.checked);
   $('chk-volc').onchange = e => setHaz('volc', e.target.checked);
-  $('sel-qrange').onchange = e => { S.HZ.H.opt.range = +e.target.value; renderHazLegend(); S.dirty = true; rebuildQ3D(); };
-  $('sel-qmag').onchange = e => { S.HZ.H.opt.minMag = +e.target.value; renderHazLegend(); S.dirty = true; rebuildQ3D(); };
+  $('sel-qrange').onchange = e => { S.HZ.H.opt.range = +e.target.value; renderHazLegend(); S.dirty = true; rebuildQ3D(); buildSection(); };
+  $('sel-qmag').onchange = e => { S.HZ.H.opt.minMag = +e.target.value; renderHazLegend(); S.dirty = true; rebuildQ3D(); buildSection(); };
   $('sel-qcolor').onchange = e => { S.HZ.H.opt.color = e.target.value; renderHazLegend(); S.dirty = true; };
   $('sel-vrange').onchange = e => { S.HZ.H.opt.volcRange = e.target.value; S.dirty = true; };
   $('chk-arrows').onchange = e => { S.mo.arrows = e.target.checked; S.dirty = true; };
@@ -773,6 +866,8 @@ function setupUI() {
     else if (k === '+' || k === '=') zoomBy(0.8);
     else if (k === '-') zoomBy(1.25);
     else if (k === 'p' || k === 'P') setPresent(!S.present);
+    else if (k === 's' || k === 'S') openSection(!S.sec.open);
+    else if (k === 'Escape' && S.sec.open) openSection(false);
     else if (k === 'i' || k === 'I') setView(S.view === 'interior' ? 'now' : 'interior');
     else if (k === ' ' && S.mo.sim) $('tl-play').click();
     else if (k >= '1' && k <= '6') showScene(SCENES[+k - 1]);

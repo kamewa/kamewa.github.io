@@ -82,6 +82,23 @@ body.interior #sec-motion,body.interior #btn-sim{display:none}
 #tl-label{min-width:96px;text-align:right;font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent2)}
 #timeline .note{font-size:12px;color:var(--muted);margin-top:5px}
 body.sim #cbar{display:none}
+/* depth section panel */
+#section{position:fixed;left:14px;right:14px;bottom:12px;height:330px;z-index:7;background:rgba(7,12,24,.96);border:1px solid rgba(255,210,63,.35);
+  border-radius:var(--r);padding:8px 40px 8px 10px;display:flex;flex-direction:column;gap:6px}
+#section[hidden]{display:none}
+.sec-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px}
+.sec-head b{color:var(--accent2);font-size:15px;margin-right:4px}
+.sec-head select,.sec-head button{border:1px solid var(--line);background:#16223a;border-radius:8px;padding:5px 8px;cursor:pointer;font-size:13px}
+.sec-head input{accent-color:var(--accent)}
+.sec-body{position:relative;flex:1;min-height:0}
+#sec-canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:8px}
+#sec-hint{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#cfd9e8;font-size:15px;padding:20px;background:rgba(7,12,24,.85);border-radius:8px}
+#sec-hint[hidden]{display:none}
+body.sec #cbar,body.sec #timeline{display:none}
+body.sec #left{bottom:356px}
+body.sec #scene-card{display:none}
+body.sec #arrow-scale{bottom:356px}
+body.picking #globe{cursor:crosshair}
 body.sim #scene-card{bottom:118px}
 #arrow-scale{position:fixed;right:16px;bottom:16px;z-index:4;font-size:12px;color:#cfd9e8;background:rgba(8,12,22,.7);border:1px solid var(--line);
   border-radius:8px;padding:5px 9px;display:flex;align-items:center;gap:8px}
@@ -143,6 +160,7 @@ dialog#sources a{color:#9fd3ff}
 #present-exit:hover{opacity:1}
 body.present #top,body.present #drawer,body.present #left,body.present #cbar,body.present #info{display:none}
 body.present #timeline{opacity:.85}
+body.present #section{opacity:.97}
 body.present #present-exit{display:block}
 body.present #scene-card{bottom:24px;width:min(760px,90vw)}
 body.present #scene-text{font-size:19px}
@@ -178,6 +196,10 @@ body.present #scene-text{font-size:19px}
   #tl-label{min-width:80px;font-size:13px}
   body.sim #left{bottom:112px}
   #arrow-scale{display:none}
+  #section{left:6px;right:6px;bottom:6px;height:300px;padding:6px 34px 6px 6px}
+  .sec-head label{font-size:12px}
+  body.sec #left{bottom:312px}
+  body.sec #cards{max-height:calc(100% - 420px)}
   body.present #cards{top:auto;bottom:16px;max-height:40%}
 }
 </style>
@@ -296,7 +318,7 @@ body.present #scene-text{font-size:19px}
     </select></label>
 
   <h2>說明</h2>
-  <p class="hint">鍵盤：方向鍵旋轉、＋／－ 縮放、1～6 解說場景、P 投影模式、Esc 離開投影。</p>
+  <p class="hint">鍵盤：方向鍵旋轉、＋／－ 縮放、1～6 解說場景、I 切換地球內部、S 地底剖面、P 投影模式、Esc 離開投影。</p>
   <button class="linkbtn" id="src-btn">資料來源與模型說明</button>
 </aside>
 
@@ -309,6 +331,7 @@ body.present #scene-text{font-size:19px}
     <button id="btn-auto" title="自動旋轉">↻</button>
     <button id="btn-present" title="投影模式（P）">⛶</button>
     <button id="btn-sim" class="wide" title="板塊未來推演">推演</button>
+    <button id="btn-sec" class="wide" title="地底剖面（S）">剖面</button>
   </div>
 </section>
 
@@ -322,6 +345,21 @@ body.present #scene-text{font-size:19px}
 </div>
 <div id="toast" hidden></div>
 <button id="present-exit">離開投影（Esc）</button>
+<div id="section" hidden>
+  <div class="sec-head">
+    <b id="sec-title">地底剖面</b>
+    <select id="sec-preset" aria-label="預設剖面"></select>
+    <button id="sec-draw">重新畫線</button>
+    <label>兩側寬度 <select id="sec-width"><option>25</option><option>50</option><option selected>100</option><option>200</option><option>300</option><option>500</option></select> 公里</label>
+    <label>最大深度 <select id="sec-depth"><option>200</option><option>400</option><option selected>700</option><option>1000</option></select> 公里</label>
+    <label><input type="checkbox" id="sec-slab" checked> 隱沒板片</label>
+    <label><input type="checkbox" id="sec-plume" checked> 地函柱</label>
+    <button id="sec-png">下載 PNG</button>
+    <button id="sec-csv">下載 CSV</button>
+  </div>
+  <button class="x" id="sec-x" aria-label="關閉剖面">×</button>
+  <div class="sec-body"><canvas id="sec-canvas"></canvas><div id="sec-hint">在地球上點選剖面的起點 A，再點選終點 B；也可以從左上方選一條預設剖面。</div></div>
+</div>
 <div id="arrow-scale" hidden><i id="scale-bar"></i><span>5 公分／年</span></div>
 <div id="timeline" hidden>
   <button class="x" id="tl-x" aria-label="關閉推演">×</button>
@@ -368,6 +406,8 @@ body.present #scene-text{font-size:19px}
   <p>・「三類」邊界將隱沒帶、海洋聚合、大陸聚合合併為聚合型；中洋脊、大陸張裂合併為張裂型；兩種轉形斷層合併為錯動型。</p>
   <p>・三角齒只畫在隱沒帶，位於上覆板塊一側；方向依 PB2002 邊界名稱的標示，並以板塊範圍逐段核對。大陸碰撞等其他聚合邊界只畫紅線。</p>
   <p>・板塊中文名稱為本站翻譯。</p>
+  <h3>地底剖面</h3>
+  <p>・剖面沿 A、B 兩點之間的大圓繪製，顯示兩側指定寬度內的震源（依目前的地震時間範圍與規模設定）、沿剖面中線內插的 Slab2 板片頂面，以及附近的示意地函柱。剖面的深度為實際比例；地表線上方的地形另有垂直比例，只供對照位置。</p>
   <h3>地球內部</h3>
   <p>・外核與內核依地球平均半徑 6,371 公里、外核半徑約 3,480 公里、內核半徑約 1,221 公里繪製。地球內部不做垂直誇張，震源依實際深度畫在地表下方。</p>
   <p>・地函柱為示意模型：在夏威夷、冰島、阿法爾、留尼旺、路易斯維爾、復活節島、特里斯坦等熱點下方，從核幔邊界畫到岩石圈底部，形狀與粗細不是觀測結果。</p>
