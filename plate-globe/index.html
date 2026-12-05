@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05080f">
+<title>板塊地函模擬器</title>
+<link rel="icon" type="image/png" href="assets/logo-he.png">
+<link rel="apple-touch-icon" href="assets/logo-he.png">
+<style>
+:root{
+  --bg:#05080f; --panel:rgba(12,18,30,.86); --panel-solid:#0c121e; --line:rgba(150,180,220,.16);
+  --text:#e8eef7; --muted:#93a3ba; --accent:#4fb0ff; --accent2:#ffd23f; --red:#ff4d4d;
+  --r:12px; --font:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--font);overflow:hidden;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(ellipse at 50% 55%,#0e1a30 0%,#070b15 55%,#03050a 100%)}
+button,select,input{font:inherit;color:inherit}
+#stage{position:fixed;inset:0}
+#globe,#arrows,#labels{position:absolute;inset:0;width:100%;height:100%;display:block}
+#globe{touch-action:none;cursor:grab}
+#globe:active{cursor:grabbing}
+#labels,#arrows{pointer-events:none}
+
+/* top bar */
+#top{position:fixed;left:0;right:0;top:0;height:56px;display:flex;align-items:center;gap:14px;padding:0 14px;
+  background:linear-gradient(to bottom,rgba(3,5,10,.85),rgba(3,5,10,0));z-index:5}
+#brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:.06em;white-space:nowrap}
+#brand img{width:34px;height:34px;display:block}
+.tabs{display:flex;gap:6px;margin-left:8px}
+.tab{border:1px solid var(--line);background:rgba(20,28,44,.7);padding:7px 14px;border-radius:9px;cursor:pointer;font-size:14px}
+.tab.on{background:#e8eef7;color:#0b1220;border-color:#e8eef7;font-weight:700}
+.tab.soon{opacity:.55}
+#menu-btn{margin-left:auto;width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:rgba(20,28,44,.75);cursor:pointer;font-size:20px}
+
+/* drawer */
+#drawer{position:fixed;top:64px;right:12px;bottom:84px;width:310px;background:var(--panel);backdrop-filter:blur(10px);
+  border:1px solid var(--line);border-radius:var(--r);padding:6px 14px 14px;overflow:auto;z-index:6;
+  transform:translateX(calc(100% + 24px));transition:transform .28s ease}
+body.drawer-open #drawer{transform:none}
+#sec-interior{display:none}
+body.interior #sec-interior{display:block}
+body.interior #sec-motion,body.interior #btn-sim{display:none}
+#drawer h2{font-size:14px;color:var(--accent);letter-spacing:.1em;margin:16px 0 8px;font-weight:700}
+#drawer label.row,#drawer .row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0;font-size:14px}
+#drawer select{width:100%;background:#131c2d;border:1px solid var(--line);border-radius:8px;padding:7px 8px;margin:4px 0}
+#drawer input[type=range]{width:100%;accent-color:var(--accent)}
+#drawer input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.val{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+.legend{list-style:none;margin:6px 0 0;padding:0;font-size:13px;color:#cfd9e8}
+.legend li{display:flex;align-items:center;gap:9px;margin:5px 0}
+.legend i{flex:none;width:26px;height:4px;border-radius:2px;box-shadow:0 0 0 1.5px rgba(0,0,0,.6)}
+.legend i.dot{width:11px;height:11px;border-radius:50%;margin:0 7.5px}
+.legend b.tri{flex:none;width:0;height:0;margin:0 7px;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:11px solid var(--c);filter:drop-shadow(0 0 1px #000)}
+.qsize{justify-content:flex-start!important;gap:12px}
+#qsize{display:flex;align-items:center;gap:10px;font-size:12px;color:#cfd9e8}
+#qsize span{display:inline-flex;align-items:center;gap:4px}
+#qsize i{display:inline-block;border-radius:50%;background:#cfd8e6;box-shadow:0 0 0 1px #000}
+#info .lnk{display:inline-block;margin-top:2px}
+.hint{font-size:12px;color:var(--muted);line-height:1.6;margin:6px 0}
+.linkbtn{background:none;border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer;width:100%;margin-top:6px;font-size:13px}
+
+/* left controls */
+#left{position:fixed;left:14px;bottom:64px;z-index:5;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+#scenes-wrap{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;backdrop-filter:blur(8px)}
+#scenes-wrap .ttl{font-size:12px;color:var(--muted);margin:0 2px 6px;letter-spacing:.1em}
+#scenes{display:flex;flex-wrap:wrap;gap:6px;max-width:330px}
+#scenes button{border:1px solid var(--line);background:rgba(25,35,55,.8);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13.5px}
+#scenes button.on{background:var(--accent2);color:#1a1400;border-color:var(--accent2);font-weight:700}
+#view{display:flex;gap:6px}
+#view button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:17px;display:grid;place-items:center}
+#view button.on{background:var(--accent);color:#03111f}
+#view button.wide{width:auto;padding:0 12px;font-size:14px}
+/* motion timeline */
+#timeline{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:min(720px,calc(100vw - 420px));min-width:340px;z-index:6;
+  background:rgba(8,12,22,.92);border:1px solid rgba(79,176,255,.4);border-radius:var(--r);padding:10px 40px 8px 14px;backdrop-filter:blur(8px)}
+#timeline .r1{display:flex;align-items:center;gap:10px}
+#timeline input[type=range]{flex:1;accent-color:var(--accent)}
+#timeline button,#timeline select{border:1px solid var(--line);background:#16223a;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13.5px}
+#tl-play{min-width:78px;background:var(--accent)!important;color:#03111f;font-weight:700}
+#tl-label{min-width:96px;text-align:right;font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent2)}
+#timeline .note{font-size:12px;color:var(--muted);margin-top:5px}
+body.sim #cbar{display:none}
+body.sim #scene-card{bottom:118px}
+#arrow-scale{position:fixed;right:16px;bottom:16px;z-index:4;font-size:12px;color:#cfd9e8;background:rgba(8,12,22,.7);border:1px solid var(--line);
+  border-radius:8px;padding:5px 9px;display:flex;align-items:center;gap:8px}
+#arrow-scale[hidden]{display:none}
+#arrow-scale i{display:block;height:3px;background:#f5f8ff;position:relative;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+#arrow-scale i::after{content:"";position:absolute;right:-2px;top:-4px;border:5.5px solid transparent;border-left:8px solid #f5f8ff;border-right:0}
+body.sim #arrow-scale{bottom:118px}
+
+/* color bar */
+#cbar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(560px,70vw);z-index:4;font-size:12px;color:var(--muted)}
+#cbar .bar{height:9px;border-radius:5px;box-shadow:0 0 0 1px rgba(255,255,255,.12);
+  background:linear-gradient(to right,#091033 0%,#12265e 25.7%,#1c4085 37.1%,#295ea3 45.7%,#4085bf 54.3%,#73b5d9 61.7%,#a3d9e8 62.85%,#33663d 62.86%,#528547 64.3%,#8ca15c 66.9%,#bdb37a 70.9%,#a1825c 76%,#856954 81.7%,#bdb3ab 88.6%,#f5f5f7 100%)}
+#cbar .ticks{position:relative;height:16px;margin-top:3px}
+#cbar .ticks span{position:absolute;white-space:nowrap}
+#cbar .ticks span:nth-child(1){left:0}#cbar .ticks span:nth-child(2){left:62.86%;transform:translateX(-50%)}#cbar .ticks span:nth-child(3){right:0}
+
+/* info card */
+#info{position:fixed;left:14px;top:66px;width:290px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  padding:12px 14px;z-index:5;backdrop-filter:blur(8px);font-size:13.5px}
+#info h3{margin:0;font-size:19px;display:flex;align-items:center;gap:8px}
+#info .sw{width:14px;height:14px;border-radius:4px;display:inline-block}
+#info .en{margin:2px 0 8px;color:var(--muted);font-size:12.5px}
+#info dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 10px}
+#info dt{color:var(--muted)} #info dd{margin:0}
+#info a{color:#9fd3ff;text-decoration:none} #info a:hover{text-decoration:underline}
+#info .row{display:flex;gap:8px;margin-top:10px}
+#info .row button{flex:1;border:1px solid var(--line);background:rgba(30,42,64,.9);border-radius:8px;padding:6px;cursor:pointer}
+.x{position:absolute;right:8px;top:6px;border:0;background:none;font-size:20px;cursor:pointer;color:var(--muted)}
+
+/* scene card */
+#scene-card{position:fixed;left:50%;transform:translateX(-50%);bottom:52px;width:min(640px,calc(100vw - 420px));min-width:300px;
+  background:rgba(8,12,22,.88);border:1px solid rgba(255,210,63,.35);border-radius:var(--r);padding:12px 40px 12px 16px;z-index:4;backdrop-filter:blur(8px)}
+#scene-title{font-weight:700;color:var(--accent2);font-size:16px;margin-bottom:4px}
+#scene-text{font-size:15px;line-height:1.7}
+
+#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#1b2740;border:1px solid var(--line);padding:9px 16px;border-radius:10px;z-index:20;font-size:14px}
+
+/* loading */
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:30;transition:opacity .6s}
+#loading.done{opacity:0;pointer-events:none}
+#loading .box{text-align:center;width:min(360px,80vw)}
+#loading img{width:64px;height:64px}
+#loading h1{font-size:22px;letter-spacing:.12em;margin:14px 0 18px}
+#load-track{height:4px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}
+#load-bar{height:100%;width:0;background:var(--accent);transition:width .25s}
+#load-msg{color:var(--muted);font-size:13px;margin-top:10px;line-height:1.6}
+
+/* sources dialog */
+dialog#sources{max-width:min(720px,92vw);max-height:84vh;background:var(--panel-solid);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:18px 22px}
+dialog#sources::backdrop{background:rgba(0,0,0,.6)}
+dialog#sources h2{margin:0 0 10px;font-size:19px}
+dialog#sources h3{font-size:15px;color:var(--accent);margin:16px 0 4px}
+dialog#sources p{font-size:13.5px;line-height:1.75;margin:4px 0;color:#d2dceb}
+dialog#sources a{color:#9fd3ff}
+
+/* projection mode */
+#present-exit{position:fixed;right:12px;top:12px;z-index:9;display:none;opacity:.25;border:1px solid var(--line);background:rgba(15,22,36,.8);
+  border-radius:10px;padding:7px 12px;cursor:pointer;font-size:13px;transition:opacity .2s}
+#present-exit:hover{opacity:1}
+body.present #top,body.present #drawer,body.present #left,body.present #cbar,body.present #info{display:none}
+body.present #timeline{opacity:.85}
+body.present #present-exit{display:block}
+body.present #scene-card{bottom:24px;width:min(760px,90vw)}
+body.present #scene-text{font-size:19px}
+
+@media (max-width:820px){
+  #brand span{font-size:17px} .tabs{margin-left:0} .tab{padding:6px 9px;font-size:13px}
+  #brand img{width:30px;height:30px}
+  /* scene + info cards share one column under the top bar and never overlap */
+  #cards{position:fixed;top:62px;left:10px;right:10px;z-index:5;display:flex;flex-direction:column;gap:8px;
+    max-height:calc(100% - 200px);overflow:auto;pointer-events:none}
+  #cards>*{position:relative;left:auto;right:auto;top:auto;bottom:auto;transform:none;width:auto;min-width:0;pointer-events:auto}
+  #scene-card{padding:9px 36px 9px 12px}
+  #scene-title{font-size:15px;margin:0;cursor:pointer}
+  #scene-title::after{content:" ▴";color:var(--muted);font-size:12px}
+  #scene-card.collapsed #scene-title::after{content:" ▾ 展開說明"}
+  #scene-card.collapsed #scene-text{display:none}
+  #scene-text{font-size:14px;line-height:1.6;margin-top:4px}
+  #info{padding:10px 12px;font-size:13px}
+  #info h3{font-size:17px} #info .en{margin-bottom:6px}
+  #info .row{margin-top:8px} #info .row button{padding:5px}
+  /* scenes become one scrolling strip; view buttons stay below it */
+  #left{left:10px;right:10px;bottom:40px;gap:8px}
+  #scenes-wrap{width:100%;padding:6px}
+  #scenes-wrap .ttl{display:none}
+  #scenes{flex-wrap:nowrap;overflow-x:auto;max-width:none;scrollbar-width:none}
+  #scenes::-webkit-scrollbar{display:none}
+  #scenes button{flex:none;font-size:13px;padding:6px 9px}
+  #view button{width:36px;height:36px;font-size:15px}
+  #cbar{width:calc(100vw - 36px);bottom:8px;font-size:11px}
+  #cbar .bar{height:7px}
+  #drawer{top:60px;bottom:10px;right:8px;width:min(310px,calc(100vw - 16px))}
+  #timeline{width:calc(100vw - 20px);min-width:0;bottom:8px;padding:8px 36px 6px 10px}
+  #tl-label{min-width:80px;font-size:13px}
+  body.sim #left{bottom:112px}
+  #arrow-scale{display:none}
+  body.present #cards{top:auto;bottom:16px;max-height:40%}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="globe" aria-label="3D 地球：拖曳旋轉，滾輪縮放，點選板塊查看資訊"></canvas>
+  <canvas id="arrows"></canvas>
+  <canvas id="labels"></canvas>
+</div>
+
+<header id="top">
+  <div id="brand"><img src="assets/logo-he.png" alt="和"><span>板塊地函模擬器</span></div>
+  <nav class="tabs">
+    <button class="tab on" id="tab-now">現今地球</button>
+    <button class="tab" id="tab-interior">地球內部</button>
+  </nav>
+  <button id="menu-btn" aria-label="圖層選單">☰</button>
+</header>
+
+<aside id="drawer" aria-label="圖層選單">
+  <h2>板塊</h2>
+  <label>板塊分類
+    <select id="sel-mode">
+      <option value="7">7 大板塊（教學分組）</option>
+      <option value="14" selected>14 板塊（教學分組）</option>
+      <option value="52">52 板塊（PB2002）</option>
+    </select></label>
+  <label class="row">板塊填色 <input type="checkbox" id="chk-fill" checked></label>
+  <div class="row"><input type="range" id="rng-fill" min="10" max="80" value="30"><span class="val" id="fill-val"></span></div>
+  <label class="row">板塊邊界 <input type="checkbox" id="chk-lines" checked></label>
+  <label>邊界類型
+    <select id="sel-class">
+      <option value="3" selected>三類（聚合／張裂／錯動）</option>
+      <option value="7">詳細七類（PB2002）</option>
+    </select></label>
+  <label>隱沒帶符號
+    <select id="sel-teeth">
+      <option value="1" selected>小三角齒</option>
+      <option value="0">不顯示</option>
+    </select></label>
+  <ul class="legend" id="legend-lines"></ul>
+  <label class="row">板塊名稱 <input type="checkbox" id="chk-labels" checked></label>
+  <label class="row">加註英文名稱 <input type="checkbox" id="chk-en"></label>
+  <label>觀察板塊<select id="sel-plate"></select></label>
+  <p class="hint">也可以直接在地球上點選板塊。</p>
+
+  <section id="sec-interior">
+  <h2>地球內部</h2>
+  <div class="row"><span>地表不透明度</span><span class="val" id="surf-val">15%</span></div>
+  <input type="range" id="rng-surf" min="0" max="100" value="15">
+  <label class="row">外核 <input type="checkbox" id="chk-outer" checked></label>
+  <label class="row">內核 <input type="checkbox" id="chk-inner" checked></label>
+  <label class="row">地震震源（依深度立體顯示） <input type="checkbox" id="chk-q3d" checked></label>
+  <p class="hint">震源的時間範圍與規模，沿用下方「地震與火山」的設定；顏色代表深度。</p>
+  <label class="row">地函柱（示意） <input type="checkbox" id="chk-plume" checked></label>
+  <p class="hint">地函柱依 7 個常被認為源自地函深處的熱點位置繪製，形狀與粗細只是示意，不是觀測資料。</p>
+  <label class="row">隱沒板片（Slab2，藍色） <input type="checkbox" id="chk-slab" checked></label>
+  <p class="hint">顏色由淺藍（淺）到藍紫（深，約 700 公里）。</p>
+  <label>選取模型<select id="sel-model"></select></label>
+  <div class="row"><button class="linkbtn" id="btn-goto" style="margin:0">移至模型</button><button class="linkbtn" id="btn-solo" style="margin:0">單獨觀察</button></div>
+  </section>
+  <section id="sec-motion">
+  <h2>板塊運動</h2>
+  <label class="row">運動箭頭 <input type="checkbox" id="chk-arrows"></label>
+  <label>參考架構<select id="sel-ref"></select></label>
+  <p class="hint">熱點參考系：以地函中的熱點當作不動的基準（絕對運動）。選擇「固定」某板塊時，箭頭表示其他板塊相對於它的運動。</p>
+  <label class="row">熱點 <input type="checkbox" id="chk-hot"></label>
+  <button class="linkbtn" id="btn-sim2">開啟未來推演（最多 2,000 萬年後）</button>
+  </section>
+
+  <h2>地震與火山</h2>
+  <label class="row">地震 <input type="checkbox" id="chk-quakes"></label>
+  <label>時間範圍
+    <select id="sel-qrange">
+      <option value="1">過去 24 小時</option>
+      <option value="7">過去 7 天</option>
+      <option value="30">過去 30 天</option>
+      <option value="365">過去 1 年</option>
+      <option value="1825" selected>過去 5 年</option>
+    </select></label>
+  <label>規模
+    <select id="sel-qmag">
+      <option value="4.5">4.5 以上（限 30 天內即時資料）</option>
+      <option value="5" selected>5 以上</option>
+      <option value="6">6 以上</option>
+      <option value="7">7 以上</option>
+    </select></label>
+  <label>顏色代表
+    <select id="sel-qcolor">
+      <option value="depth" selected>震源深度</option>
+      <option value="age">發生時間</option>
+    </select></label>
+  <ul class="legend" id="legend-quakes"></ul>
+  <div class="row qsize"><span class="val">規模</span><span id="qsize"></span></div>
+  <label class="row">火山 <input type="checkbox" id="chk-volc"></label>
+  <label>顯示範圍
+    <select id="sel-vrange">
+      <option value="all" selected>全部全新世火山（約一萬年內活動）</option>
+      <option value="1900">1900 年以後曾噴發</option>
+      <option value="2000">2000 年以後曾噴發</option>
+    </select></label>
+  <ul class="legend"><li><b class="tri" style="--c:#ff5a36"></b>2000 年以後曾噴發</li><li><b class="tri" style="--c:#c9864f"></b>其他全新世火山</li></ul>
+  <p class="hint" id="haz-status"></p>
+
+  <h2>地形</h2>
+  <div class="row"><span>地形誇張</span><span class="val" id="exag-val"></span></div>
+  <input type="range" id="rng-exag" min="10" max="60" step="1" value="40">
+  <p class="hint">誇張顯示高度與深度，方便觀察山脈、海溝與中洋脊；放大時會自動略為降低，不代表實際比例。</p>
+  <label class="row">海岸線 <input type="checkbox" id="chk-coast" checked></label>
+  <label>畫質
+    <select id="sel-quality">
+      <option value="auto" selected>自動</option>
+      <option value="high">高（0.25°，建議電腦）</option>
+      <option value="standard">標準（0.5°，建議平板）</option>
+    </select></label>
+
+  <h2>說明</h2>
+  <p class="hint">鍵盤：方向鍵旋轉、＋／－ 縮放、1～6 解說場景、P 投影模式、Esc 離開投影。</p>
+  <button class="linkbtn" id="src-btn">資料來源與模型說明</button>
+</aside>
+
+<section id="left">
+  <div id="scenes-wrap"><div class="ttl">解說場景</div><div id="scenes"></div></div>
+  <div id="view">
+    <button id="btn-in" title="放大">＋</button>
+    <button id="btn-out" title="縮小">－</button>
+    <button id="btn-home" title="恢復視角">⟲</button>
+    <button id="btn-auto" title="自動旋轉">↻</button>
+    <button id="btn-present" title="投影模式（P）">⛶</button>
+    <button id="btn-sim" class="wide" title="板塊未來推演">推演</button>
+  </div>
+</section>
+
+<div id="cbar" aria-hidden="true"><div class="bar"></div>
+  <div class="ticks"><span>−11,000 m</span><span>0 m</span><span>6,500 m</span></div></div>
+
+<div id="cards">
+<div id="scene-card" hidden><button class="x" id="scene-x" aria-label="關閉">×</button>
+  <div id="scene-title"></div><div id="scene-text"></div></div>
+<div id="info" hidden></div>
+</div>
+<div id="toast" hidden></div>
+<button id="present-exit">離開投影（Esc）</button>
+<div id="arrow-scale" hidden><i id="scale-bar"></i><span>5 公分／年</span></div>
+<div id="timeline" hidden>
+  <button class="x" id="tl-x" aria-label="關閉推演">×</button>
+  <div class="r1">
+    <button id="tl-play">▶ 播放</button>
+    <input type="range" id="tl-t" min="0" max="20" step="0.05" value="0" aria-label="推演時間">
+    <span id="tl-label">現今</span>
+  </div>
+  <div class="r1" style="margin-top:6px">
+    <select id="tl-speed" aria-label="播放速度">
+      <option value="1">每秒 100 萬年</option>
+      <option value="2" selected>每秒 200 萬年</option>
+      <option value="5">每秒 500 萬年</option>
+    </select>
+    <button id="tl-reset">回到現今</button>
+    <span class="note" id="tl-note"></span>
+  </div>
+</div>
+
+<dialog id="sources">
+  <button class="x" id="src-close" aria-label="關閉">×</button>
+  <h2>資料來源與模型說明</h2>
+  <h3>地形：NOAA ETOPO 2022</h3>
+  <p>美國國家海洋暨大氣總署（NOAA）國家環境資訊中心（NCEI），ETOPO 2022 全球地形模型，60 角秒冰層表面版本（Ice Surface），經 NOAA ERDDAP 抽樣為 0.25° 網格；平板模式再平均為 0.5°。屬美國政府公有領域資料。格陵蘭與南極顯示的是冰層表面，而非冰下基岩。地形經垂直誇張，不代表實際比例，也不可用於航海導航。
+  <a href="https://www.ncei.noaa.gov/products/etopo-global-relief-model" target="_blank" rel="noopener">NOAA 官方說明</a></p>
+  <h3>板塊範圍與邊界：PB2002</h3>
+  <p>Bird, P. (2003). An updated digital model of plate boundaries. <i>Geochemistry, Geophysics, Geosystems</i>, 4(3), 1027. doi:10.1029/2001GC000252。包含 52 個板塊與 5,800 多段邊界，邊界分為七類：隱沒帶、海洋聚合、大陸聚合、中洋脊、大陸張裂、海洋轉形斷層、大陸轉形斷層。</p>
+  <p>使用 Hugo Ahlenius（Nordpil）與 Peter Bird 整理的 GIS 版本，採 Open Data Commons Attribution License 1.0 授權。
+  <a href="https://github.com/fraxen/tectonicplates" target="_blank" rel="noopener">fraxen/tectonicplates</a></p>
+  <h3>板塊運動</h3>
+  <p>・各板塊的歐拉極（旋轉極與角速度）取自 PB2002 模型，原始數值以太平洋板塊為參考；本站再加上 Gripp &amp; Gordon（2002）HS3-NUVEL1A 模型中太平洋板塊相對於熱點的角速度（繞 61.467°S、90.326°E，每百萬年 1.0613°），得到熱點參考系中的「絕對運動」。</p>
+  <p>・熱點位置取自 Wikipedia〈List of volcanic hotspots〉，選錄 30 個常見熱點。</p>
+  <p>・未來推演假設每個板塊都以現今的速度與方向等速旋轉，不考慮板塊形狀改變、隱沒消失或新邊界生成，只是示意。板塊重疊處以大陸面積較多的板塊顯示在上方；板塊離開後空出的地方，以「新生海洋地殼」的顏色表示。</p>
+  <h3>地震：USGS</h3>
+  <p>美國地質調查所（USGS）地震目錄。內建資料為近 5 年規模 5 以上的地震（FDSN Event Web Service 下載）；網頁發布到一般網站後，會再自動讀取 USGS「過去 30 天、規模 4.5 以上」即時資料，每 5 分鐘更新。屬美國政府公有領域資料。圓點大小代表規模，顏色代表震源深度或發生時間；符號只是示意，不代表能量或震度。
+  <a href="https://earthquake.usgs.gov/earthquakes/search/" target="_blank" rel="noopener">USGS 地震目錄</a></p>
+  <h3>火山：Smithsonian GVP</h3>
+  <p>Global Volcanism Program，Volcanoes of the World 資料庫的全新世火山清單（約一萬年內曾活動的火山）。火山類型為本站翻譯。
+  <a href="https://volcano.si.edu/" target="_blank" rel="noopener">Global Volcanism Program</a></p>
+  <h3>隱沒板片：Slab2</h3>
+  <p>Hayes, G. (2018). Slab2 – A Comprehensive Subduction Zone Geometry Model. U.S. Geological Survey data release, doi:10.5066/F7PV6JNV。全球 27 個隱沒帶的板片頂面深度，本站由原始 0.05° 網格每 0.5° 取一點繪製；顏色代表深度。屬美國政府公有領域資料。</p>
+  <h3>本網站的處理方式</h3>
+  <p>・7 大板塊與 14 板塊是為國中教學簡化的分組，小板塊併入相鄰的主要板塊；選取板塊時，資訊卡會列出包含的 PB2002 板塊。</p>
+  <p>・「三類」邊界將隱沒帶、海洋聚合、大陸聚合合併為聚合型；中洋脊、大陸張裂合併為張裂型；兩種轉形斷層合併為錯動型。</p>
+  <p>・三角齒只畫在隱沒帶，位於上覆板塊一側；方向依 PB2002 邊界名稱的標示，並以板塊範圍逐段核對。大陸碰撞等其他聚合邊界只畫紅線。</p>
+  <p>・板塊中文名稱為本站翻譯。</p>
+  <h3>地球內部</h3>
+  <p>・外核與內核依地球平均半徑 6,371 公里、外核半徑約 3,480 公里、內核半徑約 1,221 公里繪製。地球內部不做垂直誇張，震源依實際深度畫在地表下方。</p>
+  <p>・地函柱為示意模型：在夏威夷、冰島、阿法爾、留尼旺、路易斯維爾、復活節島、特里斯坦等熱點下方，從核幔邊界畫到岩石圈底部，形狀與粗細不是觀測結果。</p>
+</dialog>
+
+<div id="loading"><div class="box">
+  <img src="assets/logo-he.png" alt="和">
+  <h1>板塊地函模擬器</h1>
+  <div id="load-track"><div id="load-bar"></div></div>
+  <div id="load-msg">載入中…</div>
+</div></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
