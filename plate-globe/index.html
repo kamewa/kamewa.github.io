@@ -71,6 +71,12 @@ body.interior #sec-motion,body.interior #btn-sim{display:none}
 #view{display:flex;gap:6px}
 #view button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:17px;display:grid;place-items:center}
 #view button.on{background:var(--accent);color:#03111f}
+#btn-north span{display:inline-block;transform:rotate(var(--hd,0deg));font-weight:800;color:#ff6b5b;transition:transform .1s}
+#readout{position:fixed;right:16px;bottom:52px;z-index:4;background:rgba(8,12,22,.82);border:1px solid var(--line);border-radius:8px;
+  padding:6px 10px;font-size:12.5px;line-height:1.55;color:#cfd9e8;display:flex;flex-direction:column;pointer-events:none;font-variant-numeric:tabular-nums}
+#readout[hidden]{display:none}
+#readout b{color:#fff;font-size:14px}
+body.sec #readout{bottom:356px}
 #view button.wide{width:auto;padding:0 12px;font-size:14px}
 /* motion timeline */
 #timeline{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:min(720px,calc(100vw - 420px));min-width:340px;z-index:6;
@@ -226,7 +232,7 @@ body.present #scene-text{font-size:19px}
     <select id="sel-mode">
       <option value="7">7 大板塊（教學分組）</option>
       <option value="14" selected>14 板塊（教學分組）</option>
-      <option value="52">52 板塊（PB2002）</option>
+      <option value="52">53 板塊（PB2002＋維多利亞）</option>
     </select></label>
   <label class="row">板塊填色 <input type="checkbox" id="chk-fill" checked></label>
   <div class="row"><input type="range" id="rng-fill" min="10" max="80" value="30"><span class="val" id="fill-val"></span></div>
@@ -306,8 +312,15 @@ body.present #scene-text{font-size:19px}
   <p class="hint" id="haz-status"></p>
 
   <h2>地形</h2>
+  <div class="row"><span>視角高度</span><span class="val" id="alt-val"></span></div>
+  <div class="row"><span>傾斜角度</span><span class="val" id="tilt-val"></span></div>
+  <input type="range" id="rng-tilt" min="0" max="78" step="1" value="0" aria-label="傾斜角度">
+  <p class="hint">放大後可以傾斜視角：滑鼠右鍵（或按住 Ctrl）拖曳，左右轉方向、上下調傾斜；平板用兩指一起上下滑。</p>
   <div class="row"><span>地形誇張</span><span class="val" id="exag-val"></span></div>
   <input type="range" id="rng-exag" min="10" max="60" step="1" value="40">
+  <div class="row"><span>近距離誇張</span><span class="val" id="exagn-val">2×</span></div>
+  <input type="range" id="rng-exagn" min="1" max="6" step="0.5" value="2">
+  <label class="row">等高線 <input type="checkbox" id="chk-contour"></label>
   <p class="hint">誇張顯示高度與深度，方便觀察山脈、海溝與中洋脊；放大時會自動略為降低，不代表實際比例。</p>
   <label class="row">海岸線 <input type="checkbox" id="chk-coast" checked></label>
   <label>畫質
@@ -329,6 +342,7 @@ body.present #scene-text{font-size:19px}
     <button id="btn-out" title="縮小">－</button>
     <button id="btn-home" title="恢復視角">⟲</button>
     <button id="btn-auto" title="自動旋轉">↻</button>
+    <button id="btn-north" title="指北：轉回正北、正上方"><span>N</span></button>
     <button id="btn-present" title="投影模式（P）">⛶</button>
     <button id="btn-sim" class="wide" title="板塊未來推演">推演</button>
     <button id="btn-sec" class="wide" title="地底剖面（S）">剖面</button>
@@ -360,6 +374,7 @@ body.present #scene-text{font-size:19px}
   <button class="x" id="sec-x" aria-label="關閉剖面">×</button>
   <div class="sec-body"><canvas id="sec-canvas"></canvas><div id="sec-hint">在地球上點選剖面的起點 A，再點選終點 B；也可以從左上方選一條預設剖面。</div></div>
 </div>
+<div id="readout" hidden></div>
 <div id="arrow-scale" hidden><i id="scale-bar"></i><span>5 公分／年</span></div>
 <div id="timeline" hidden>
   <button class="x" id="tl-x" aria-label="關閉推演">×</button>
@@ -382,11 +397,13 @@ body.present #scene-text{font-size:19px}
 <dialog id="sources">
   <button class="x" id="src-close" aria-label="關閉">×</button>
   <h2>資料來源與模型說明</h2>
+  <h3>高解析地形：NOAA ETOPO 2022</h3>
+  <p>放大時使用分級地形圖磚：全球以 60 角秒資料每 2 格取 1 格（約 2 角分），切成 4 個等級；重點區域使用 15 角秒（約 450 公尺）資料，再往下切 4 個等級。近距離時地形誇張會自動降低，可在選單調整。</p>
   <h3>地形：NOAA ETOPO 2022</h3>
   <p>美國國家海洋暨大氣總署（NOAA）國家環境資訊中心（NCEI），ETOPO 2022 全球地形模型，60 角秒冰層表面版本（Ice Surface），經 NOAA ERDDAP 抽樣為 0.25° 網格；平板模式再平均為 0.5°。屬美國政府公有領域資料。格陵蘭與南極顯示的是冰層表面，而非冰下基岩。地形經垂直誇張，不代表實際比例，也不可用於航海導航。
   <a href="https://www.ncei.noaa.gov/products/etopo-global-relief-model" target="_blank" rel="noopener">NOAA 官方說明</a></p>
   <h3>板塊範圍與邊界：PB2002</h3>
-  <p>Bird, P. (2003). An updated digital model of plate boundaries. <i>Geochemistry, Geophysics, Geosystems</i>, 4(3), 1027. doi:10.1029/2001GC000252。包含 52 個板塊與 5,800 多段邊界，邊界分為七類：隱沒帶、海洋聚合、大陸聚合、中洋脊、大陸張裂、海洋轉形斷層、大陸轉形斷層。</p>
+  <p>Bird, P. (2003). An updated digital model of plate boundaries. <i>Geochemistry, Geophysics, Geosystems</i>, 4(3), 1027. doi:10.1029/2001GC000252。包含 52 個板塊與 5,800 多段邊界（本站另加維多利亞板塊，見下方「教學用修正」），邊界分為七類：隱沒帶、海洋聚合、大陸聚合、中洋脊、大陸張裂、海洋轉形斷層、大陸轉形斷層。</p>
   <p>使用 Hugo Ahlenius（Nordpil）與 Peter Bird 整理的 GIS 版本，採 Open Data Commons Attribution License 1.0 授權。
   <a href="https://github.com/fraxen/tectonicplates" target="_blank" rel="noopener">fraxen/tectonicplates</a></p>
   <h3>板塊運動</h3>
@@ -406,6 +423,13 @@ body.present #scene-text{font-size:19px}
   <p>・「三類」邊界將隱沒帶、海洋聚合、大陸聚合合併為聚合型；中洋脊、大陸張裂合併為張裂型；兩種轉形斷層合併為錯動型。</p>
   <p>・三角齒只畫在隱沒帶，位於上覆板塊一側；方向依 PB2002 邊界名稱的標示，並以板塊範圍逐段核對。大陸碰撞等其他聚合邊界只畫紅線。</p>
   <p>・板塊中文名稱為本站翻譯。</p>
+  <h3>教學用修正（2026 年 12 月逐項核對）</h3>
+  <p>・<b>台灣：</b>PB2002 把歐亞／菲律賓海板塊交界畫在台灣西部的變形前緣。本站改依國內學界與教科書的說法：陸上以花東縱谷（縱谷斷層，海岸山脈西麓）為界，東北接琉球海溝、在花蓮附近入海，南方經台東外海、恆春半島東側接馬尼拉海溝。縱谷位置、琉球海溝軸與馬尼拉海溝軸都以 ETOPO 2022 地形逐段量測。</p>
+  <p>・<b>海溝位置：</b>隱沒帶的線若偏離 ETOPO 2022 上清楚的 V 形海溝谷底，就移到海溝軸上（全球共 223 個頂點，多數移動 10–40 公里），板塊範圍同步修正。沒有明顯海溝的隱沒帶（如小安地列斯、卡斯卡迪亞）維持原線。</p>
+  <p>・<b>東非裂谷：</b>PB2002 只有西支。本站依 Saria 等人（2014）的模型加上東支（肯亞裂谷：圖爾卡納湖、巴林戈湖、奈瓦夏湖、馬加迪湖、納特龍湖），兩支之間為維多利亞板塊（共 53 個板塊），運動取努比亞與索馬利亞板塊的平均。非洲南部的努比亞／索馬利亞交界改走莫三比克外海，不再橫越南非陸地。</p>
+  <p>・<b>轉形斷層：</b>死海轉形斷層與聖安德魯斯斷層的局部彎曲段，PB2002 標為大陸聚合；本站依教科書統一顯示為錯動型（轉形）邊界。</p>
+  <p>・<b>冰島：</b>PB2002 只畫東部火山帶。本站另加上西部火山帶（雷克雅內斯半島－亨吉德山－辛格韋德利－朗格冰原－霍夫斯冰原），兩條張裂帶平行，著名的辛格韋德利（Þingvellir）就在西部火山帶上。兩帶之間的區塊（Hreppar 微板塊）以北美洲板塊的顏色顯示。</p>
+  <p>・<b>其他：</b>板塊速度採同一套模型（PB2002／NUVEL-1A），與現今 GPS 量測相比，阿拉伯板塊對歐亞板塊略快（模型約 3.4 公分／年，GPS 約 2–3 公分／年）。</p>
   <h3>地底剖面</h3>
   <p>・剖面沿 A、B 兩點之間的大圓繪製，顯示兩側指定寬度內的震源（依目前的地震時間範圍與規模設定）、沿剖面中線內插的 Slab2 板片頂面，以及附近的示意地函柱。剖面的深度為實際比例；地表線上方的地形另有垂直比例，只供對照位置。</p>
   <h3>地球內部</h3>
@@ -420,6 +444,7 @@ body.present #scene-text{font-size:19px}
   <div id="load-msg">載入中…</div>
 </div></div>
 
-<script type="module" src="js/main.js"></script>
+<script>window.PG_CONFIG = { terrainBase: (location.hostname.endsWith('github.io') ? 'https://kamewa.github.io/plate-globe-data/terrain/' : 'terrain/') };</script>
+<script src="js/app.js?v=12"></script>
 </body>
 </html>
