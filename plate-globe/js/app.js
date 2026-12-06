@@ -1613,7 +1613,7 @@ const { plumeMesh, quakePoints, slabMesh } = __M['interior.js'];
 const { PRESETS, greatCircle, along, computeSection, drawSection, sectionCSV } = __M['section.js'];
 const { createKinematics, unit, lonlat, mulMV, transpose, dirName, R_KM } = __M['motion.js'];
 const $ = id => document.getElementById(id);
-const VERSION = '12';
+const VERSION = '13';
 const PX_PER_CM = 6;   // arrow length on screen per cm/yr
 
 // ---------------------------------------------------------------- palettes
@@ -2340,7 +2340,7 @@ function setupPointer() {
     last = { x: e.clientX, y: e.clientY }; moved += Math.abs(dx) + Math.abs(dy);
     if (mode === 'orbit') {
       const c = S.globe.st.cam;
-      setHeading((c.heading || 0) - dx * 0.35);
+      setHeading((c.heading || 0) + dx * 0.35);
       setTilt((c.tilt || 0) - dy * 0.3);
       return;
     }
@@ -2557,7 +2557,7 @@ function frame(now) {
     if (S.mo.t >= 20) { S.mo.playing = false; updateTimeline(); }
   }
   stepAnim(now);
-  if (S.auto && !S.anim) { const c = S.globe.st.cam; c.lon = wrap(c.lon + 0.06); S.dirty = true; }
+  if (S.auto && !S.anim) { const c = S.globe.st.cam; c.lon = wrap(c.lon - 0.06); S.dirty = true; }  // Earth turns west -> east
   if (!S.anim && (Math.abs(S.vel.lon) > 0.002 || Math.abs(S.vel.lat) > 0.002) && !document.querySelector('#globe:active')) {
     rotateBy(S.vel.lon, S.vel.lat); S.vel.lon *= 0.9; S.vel.lat *= 0.9;
   }
