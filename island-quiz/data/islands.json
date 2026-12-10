@@ -8,7 +8,10 @@
       "units": [],
       "practiceCount": 5,
       "assessments": [],
-      "examPool": false
+      "examPool": false,
+      "themes": [
+        "地形"
+      ]
     },
     "place": {
       "name": "星辰尋夢島",
@@ -16,15 +19,21 @@
       "units": [],
       "practiceCount": 5,
       "assessments": [],
-      "examPool": false
+      "examPool": false,
+      "themes": [
+        "位置"
+      ]
     },
     "climate": {
       "name": "四季魔法島",
-      "theme": "氣候",
+      "theme": "大氣",
       "units": [],
       "practiceCount": 5,
       "assessments": [],
-      "examPool": false
+      "examPool": false,
+      "themes": [
+        "大氣"
+      ]
     },
     "water": {
       "name": "晶泉瀑布島",
@@ -32,7 +41,10 @@
       "units": [],
       "practiceCount": 5,
       "assessments": [],
-      "examPool": false
+      "examPool": false,
+      "themes": [
+        "水文"
+      ]
     },
     "people": {
       "name": "繁晶慶典島",
@@ -103,7 +115,10 @@
           ]
         }
       ],
-      "examPool": false
+      "examPool": false,
+      "themes": [
+        "人口"
+      ]
     },
     "traffic": {
       "name": "晶軌夢遊島",
@@ -111,7 +126,10 @@
       "units": [],
       "practiceCount": 5,
       "assessments": [],
-      "examPool": false
+      "examPool": false,
+      "themes": [
+        "交通"
+      ]
     },
     "industry": {
       "name": "糖晶工坊島",
@@ -119,7 +137,10 @@
       "units": [],
       "practiceCount": 5,
       "assessments": [],
-      "examPool": false
+      "examPool": false,
+      "themes": [
+        "產業"
+      ]
     },
     "village": {
       "name": "晶語童話島",
@@ -127,23 +148,31 @@
       "units": [],
       "practiceCount": 5,
       "assessments": [],
-      "examPool": false
+      "examPool": false,
+      "themes": [
+        "聚落"
+      ]
     },
     "issue": {
       "name": "晶願守護島",
-      "theme": "議題",
+      "theme": "區域",
       "units": [],
       "practiceCount": 5,
       "assessments": [],
-      "examPool": false
+      "examPool": false,
+      "themes": [
+        "區域",
+        "通識"
+      ]
     },
     "other": {
       "name": "幻彩祕境島",
-      "theme": "其他",
+      "theme": "",
       "units": [],
       "practiceCount": 5,
       "assessments": [],
-      "examPool": true
+      "examPool": true,
+      "themes": []
     }
   }
 }
