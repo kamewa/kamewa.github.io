@@ -283,7 +283,7 @@ body.touch #b-char{bottom:auto;top:212px;left:auto;right:104px}
   <div class="hint">下課前抄下或拍照，下次貼回來就能接續</div>
   <div class="row"><output id="code-out"></output><button id="code-copy">複製</button></div>
   <label for="code-in">貼上代碼</label>
-  <div class="row"><input id="code-in" placeholder="RV1-" autocomplete="off" spellcheck="false"><button id="code-load" class="dark">載入</button></div>
+  <div class="row"><input id="code-in" placeholder="RV2-" autocomplete="off" spellcheck="false"><button id="code-load" class="dark">載入</button></div>
   <div class="msg" id="code-msg"></div>
 </div>
 <div id="loading"><img class="seal" alt="和"><h2>河流之旅</h2><div class="sub">用地形演育模擬，長出一條河</div><div id="load-bar"><i></i></div><div id="load-msg">準備中…</div></div>
@@ -1195,24 +1195,31 @@ const HERO = (function () {
 })();
 </script>
 <script>/* 成長系統（測試版）：主角等級、知識技能、區域、頭銜、進度代碼
- * 擊殺一隻怪物：主角經驗 +1、牠的知識技能 +1、牠的區域 +1
- * 測試門檻：主角每 2 隻升 1 級（上限 Lv20）；技能與區域每 1 隻升 1 階，5 階滿級得到頭銜 */
+ * 擊殺一般怪物：主角經驗 +1、知識技能 +1、區域 +1；擊殺 BOSS：主角經驗 +5，每答對一題知識技能、區域各 +1
+ * 主角：升下一級需要「目前等級＋2」點經驗，Lv20 封頂（累計 228 點）
+ * 技能與區域：累計 3 / 8 / 15 / 25 / 40 升到第 1～5 階，第 5 階滿級得到頭銜 */
 'use strict';
 const PROG = (function () {
   const SKILLS = ['位置', '地形', '大氣', '水文', '人口', '產業', '聚落', '交通', '區域', '通識'];
   const REGIONS = ['台灣', '中國', '亞洲', '非洲', '歐洲', '美洲', '大洋洲', '兩極', '全球', '經濟'];
   const SUFFIX = { '交通': '達人', '通識': '達人' };
   const TEST = '測試';
-  const MAX_LV = 20, PER_LV = 2, TIERS = 5, PER_TIER = 1;
-  const KEY = 'geoexp.prog.v1';
+  const MAX_LV = 20, TIER_AT = [3, 8, 15, 25, 40], TIERS = TIER_AT.length, CAP = 63;
+  const KEY = 'geoexp.prog.v2';
+  const need = lv => lv + 2; // Lv → Lv+1 需要的經驗
 
-  const blank = () => ({ kills: 0, sk: SKILLS.map(() => 0), rg: REGIONS.map(() => 0), worn: '' });
+  const blank = () => ({ xp: 0, kills: 0, sk: SKILLS.map(() => 0), rg: REGIONS.map(() => 0), worn: '' });
   let S = blank();
 
   /* ---- 計算 ---- */
-  const level = (k = S.kills) => Math.min(MAX_LV, 1 + Math.floor(k / PER_LV));
-  const xpIn = () => level() >= MAX_LV ? PER_LV : S.kills % PER_LV;
-  const tier = n => Math.min(TIERS, Math.floor(n / PER_TIER));
+  function lvInfo(xp = S.xp) {
+    let lv = 1, rest = xp;
+    while (lv < MAX_LV && rest >= need(lv)) { rest -= need(lv); lv++; }
+    return { lv, cur: lv >= MAX_LV ? 0 : rest, next: lv >= MAX_LV ? 0 : need(lv) };
+  }
+  const level = xp => lvInfo(xp).lv;
+  const tier = n => TIER_AT.filter(t => n >= t).length;
+  const nextAt = n => TIER_AT.find(t => n < t) || 0; // 下一階的門檻（滿級為 0）
   const skillName = i => TEST + SKILLS[i], regionName = i => TEST + REGIONS[i];
   // 頭銜 id：k0–k9 知識、r0–r9 區域
   const titleName = id => {
@@ -1224,10 +1231,11 @@ const PROG = (function () {
   const owned = () => allTitles().filter(titleOwned);
 
   /* ---- 擊殺 ---- */
-  function addKill(kn, rg) {
+  // xp：主角經驗；n：知識技能與區域各加幾點
+  function addKill(kn, rg, xp = 1, n = 1) {
     const before = { lv: level(), titles: owned() };
-    S.kills = Math.min(4095, S.kills + 1);
-    S.sk[kn] = Math.min(31, S.sk[kn] + 1); S.rg[rg] = Math.min(31, S.rg[rg] + 1);
+    S.kills = Math.min(4095, S.kills + 1); S.xp = Math.min(4095, S.xp + xp);
+    S.sk[kn] = Math.min(CAP, S.sk[kn] + n); S.rg[rg] = Math.min(CAP, S.rg[rg] + n);
     const after = level(), newTitles = owned().filter(t => !before.titles.includes(t));
     save();
     return { levelUp: after > before.lv ? { from: before.lv, to: after } : null, titles: newTitles };
@@ -1240,16 +1248,16 @@ const PROG = (function () {
   function load() {
     try {
       const o = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (o && Array.isArray(o.sk) && Array.isArray(o.rg)) S = { kills: o.kills | 0, sk: SKILLS.map((_, i) => o.sk[i] | 0), rg: REGIONS.map((_, i) => o.rg[i] | 0), worn: o.worn || '' };
+      if (o && Array.isArray(o.sk) && Array.isArray(o.rg)) S = { xp: o.xp | 0, kills: o.kills | 0, sk: SKILLS.map((_, i) => o.sk[i] | 0), rg: REGIONS.map((_, i) => o.rg[i] | 0), worn: o.worn || '' };
     } catch (e) { S = blank(); }
   }
 
-  /* ---- 進度代碼：RV1-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX-X ---- */
+  /* ---- 進度代碼：RV2-XXXXX-…（經驗 12 位元、擊殺 12 位元、20 項各 6 位元、佩戴 5 位元、檢查碼 8 位元） ---- */
   const A32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // 不用 I、L、O、U，避免抄錯
   function bitsOf() {
     const b = [];
     const put = (v, n) => { for (let i = n - 1; i >= 0; i--) b.push((v >> i) & 1); };
-    put(S.kills, 12); S.sk.forEach(v => put(v, 5)); S.rg.forEach(v => put(v, 5));
+    put(S.xp, 12); put(S.kills, 12); S.sk.forEach(v => put(v, 6)); S.rg.forEach(v => put(v, 6));
     const w = S.worn ? (S.worn[0] === 'k' ? 1 : 11) + +S.worn.slice(1) : 0; put(w, 5);
     return b;
   }
@@ -1259,29 +1267,29 @@ const PROG = (function () {
     while (b.length % 5) b.push(0);
     let s = '';
     for (let i = 0; i < b.length; i += 5) s += A32[b[i] * 16 + b[i + 1] * 8 + b[i + 2] * 4 + b[i + 3] * 2 + b[i + 4]];
-    return 'RV1-' + s.match(/.{1,5}/g).join('-');
+    return 'RV2-' + s.match(/.{1,5}/g).join('-');
   }
   function applyCode(str) {
     let t = String(str || '').toUpperCase().replace(/\s+/g, '');
-    if (!t.startsWith('RV1')) return false;
+    if (!t.startsWith('RV2')) return false;
     t = t.slice(3).replace(/-/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
     const b = [];
     for (const ch of t) { const v = A32.indexOf(ch); if (v < 0) return false; for (let i = 4; i >= 0; i--) b.push((v >> i) & 1); }
-    const N = 12 + 100 + 5;
+    const N = 12 + 12 + 120 + 5;
     if (b.length < N + 8) return false;
     let p = 0; const get = n => { let v = 0; for (let i = 0; i < n; i++) v = v * 2 + b[p++]; return v; };
-    const kills = get(12), sk = SKILLS.map(() => get(5)), rg = REGIONS.map(() => get(5)), w = get(5), c = get(8);
+    const xp = get(12), kills = get(12), sk = SKILLS.map(() => get(6)), rg = REGIONS.map(() => get(6)), w = get(5), c = get(8);
     if (c !== sum8(b.slice(0, N))) return false;
-    S = { kills, sk, rg, worn: w === 0 ? '' : w <= 10 ? 'k' + (w - 1) : 'r' + (w - 11) };
+    S = { xp, kills, sk, rg, worn: w === 0 ? '' : w <= 10 ? 'k' + (w - 1) : 'r' + (w - 11) };
     if (S.worn && !titleOwned(S.worn)) S.worn = '';
     save(); return true;
   }
 
   load();
   return {
-    SKILLS, REGIONS, MAX_LV, PER_LV, TIERS,
+    SKILLS, REGIONS, MAX_LV, TIERS, TIER_AT,
     get state() { return S; },
-    level, xpIn, tier, skillName, regionName, titleName, titleOwned, allTitles, owned,
+    level, lvInfo, tier, nextAt, skillName, regionName, titleName, titleOwned, allTitles, owned,
     addKill, wear, reset, code, applyCode
   };
 })();
@@ -2560,8 +2568,9 @@ void main(){
       if (ok) {
         const sp = screenOf(o.x, o.y + (fightT.kind === 'boss' ? 8 : 1.6), o.z, 1);
         o.dead = true; o.respawnAt = performance.now() / 1000 + 180 + Math.random() * 120; o.active = false;
-        const res = PROG.addKill(o.kn, o.rg);
-        floatText(sp, '+1 經驗　+1 ' + PROG.skillName(o.kn) + '　+1 ' + PROG.regionName(o.rg));
+        const isB = fightT.kind === 'boss', xp = isB ? 5 : 1, n = isB ? fightT.right : 1;
+        const res = PROG.addKill(o.kn, o.rg, xp, n);
+        floatText(sp, '+' + xp + ' 經驗　+' + n + ' ' + PROG.skillName(o.kn) + '　+' + n + ' ' + PROG.regionName(o.rg));
         if (res.levelUp) burstLevel(res.levelUp);
         res.titles.forEach(burstTitle);
         refreshHUD(); if (charEl.classList.contains('open')) renderChar();
@@ -2602,9 +2611,9 @@ void main(){
       const st = PROG.state, lv = PROG.level();
       $('#rk-lv').textContent = 'Lv.' + lv;
       $('#rk-title').textContent = st.worn ? PROG.titleName(st.worn) : '';
-      const max = lv >= PROG.MAX_LV;
-      $('#stamina .xbar i').style.width = (max ? 100 : PROG.xpIn() / PROG.PER_LV * 100) + '%';
-      $('#xp-n').textContent = max ? 'MAX' : PROG.xpIn() + '/' + PROG.PER_LV;
+      const L = PROG.lvInfo(), max = lv >= PROG.MAX_LV;
+      $('#stamina .xbar i').style.width = (max ? 100 : L.cur / L.next * 100) + '%';
+      $('#xp-n').textContent = max ? 'MAX' : L.cur + '/' + L.next;
     }
     function floatText(sp, text) {
       if (!sp) return;
@@ -2634,27 +2643,28 @@ void main(){
     let charTab = 'skill';
     const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     function renderChar() {
-      const st = PROG.state, lv = PROG.level(), max = lv >= PROG.MAX_LV;
+      const st = PROG.state, L = PROG.lvInfo(), lv = L.lv, max = lv >= PROG.MAX_LV;
       charEl.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === charTab ? 'true' : 'false'));
       charEl.querySelector('.cnt').textContent = '頭銜 ' + PROG.owned().length + ' / 20';
       charEl.querySelector('.stats').innerHTML =
         '<div><small>主角等級</small><b>Lv.' + lv + '</b><em>/ ' + PROG.MAX_LV + '</em></div>' +
-        '<div><small>經驗值（擊殺 +1）</small><b>' + (max ? 'MAX' : PROG.xpIn()) + '</b><em>' + (max ? '已達上限' : '/ ' + PROG.PER_LV + ' 升級（測試）') + '</em></div>' +
+        '<div><small>經驗值（累計 ' + st.xp + '）</small><b>' + (max ? 'MAX' : L.cur) + '</b><em>' + (max ? '已達上限' : '/ ' + L.next + ' 升級') + '</em></div>' +
         '<div><small>累計擊殺</small><b>' + st.kills + '</b><em>隻</em></div>' +
         '<div><small>佩戴中的頭銜</small><b style="font-size:17px">' + (st.worn ? esc(PROG.titleName(st.worn)) : '—') + '</b></div>';
       const body = charEl.querySelector('.body');
       if (charTab === 'stat') {
         body.innerHTML = '<div class="rules">' +
-          '<b>怎麼成長（測試版）</b><br>・消滅一隻怪物：主角經驗 +1，牠身上的「知識技能」+1、「區域」+1。<br>' +
-          '・主角每 ' + PROG.PER_LV + ' 點經驗升 1 級，目前上限 Lv.' + PROG.MAX_LV + '。<br>' +
-          '・知識技能、區域各有 ' + PROG.TIERS + ' 階，滿級就會得到對應的頭銜，可以在「頭銜冊」佩戴。<br>' +
+          '<b>怎麼成長</b><br>・答對題目、擊敗晶露：主角經驗 +1，「知識技能」+1、「區域」+1。<br>' +
+          '・擊敗土石流巨獸（5 題答對 3 題以上）：主角經驗 +5，每答對一題，知識技能、區域各 +1。<br>' +
+          '・主角升下一級需要「目前等級＋2」點經驗，目前上限 Lv.' + PROG.MAX_LV + '。答錯不扣經驗，也不加經驗。<br>' +
+          '・知識技能、區域累計 ' + PROG.TIER_AT.join('／') + ' 點升到第 1～' + PROG.TIERS + ' 階，滿級得到頭銜，可以在「頭銜冊」佩戴。<br>' +
           '・測試期間每隻怪物隨機帶一項知識和一個區域，點怪物時視窗上會標出來。<br>' +
           '<b>保存進度</b><br>・會自動存在這台電腦的瀏覽器。換電腦時，到「功能 → 進度代碼」抄下代碼，下次貼回來就能接續。</div>';
       } else if (charTab === 'skill') {
         const rows = (names, arr, cls) => names.map((n, i) => {
           const t = PROG.tier(arr[i]), col = cls === 'k' ? '#2f7a72' : '#3e6ba8';
           let p = ''; for (let k = 0; k < PROG.TIERS; k++) p += '<i style="' + (k < t ? 'background:' + col + ';border-color:' + col : '') + '"></i>';
-          return '<div class="rw"><span>' + PROG_TEST(n) + '</span><span class="pips">' + p + '</span><span class="tg' + (t >= PROG.TIERS ? ' max">已滿級' : '">' + t + ' / ' + PROG.TIERS) + '</span></div>';
+          return '<div class="rw"><span>' + PROG_TEST(n) + '</span><span class="pips">' + p + '</span><span class="tg' + (t >= PROG.TIERS ? ' max">已滿級' : '">' + arr[i] + ' / ' + PROG.nextAt(arr[i])) + '</span></div>';
         }).join('');
         body.innerHTML = '<div class="cols"><div><div class="sh k">知識技能<small>' + PROG.TIERS + ' 階滿級 → 獲得頭銜</small></div>' + rows(PROG.SKILLS, st.sk, 'k') +
           '</div><div><div class="sh r">區域<small>' + PROG.TIERS + ' 階滿級 → 獲得頭銜</small></div>' + rows(PROG.REGIONS, st.rg, 'r') + '</div></div>';
@@ -2662,7 +2672,7 @@ void main(){
         const cards = (names, arr, cls) => names.map((n, i) => {
           const id = cls + i, got = PROG.titleOwned(id), worn = st.worn === id;
           return got ? '<div class="tc got ' + cls + (worn ? ' worn' : '') + '"><b>' + esc(PROG.titleName(id)) + '</b><small>' + PROG_TEST(n) + ' 已滿級</small><button data-w="' + id + '" class="' + (worn ? 'on' : '') + '">' + (worn ? '佩戴中' : '佩戴') + '</button></div>'
-                     : '<div class="tc"><b>？？？</b><small>' + PROG_TEST(n) + '　' + PROG.tier(arr[i]) + ' / ' + PROG.TIERS + '</small></div>';
+                     : '<div class="tc"><b>？？？</b><small>' + PROG_TEST(n) + '　' + arr[i] + ' / ' + PROG.TIER_AT[PROG.TIERS - 1] + '</small></div>';
         }).join('');
         body.innerHTML = '<div class="sh k">知識頭銜<small>知識技能滿 ' + PROG.TIERS + ' 階解鎖</small></div><div class="tgrid">' + cards(PROG.SKILLS, st.sk, 'k') + '</div>' +
           '<div class="sh r">區域頭銜<small>區域滿 ' + PROG.TIERS + ' 階解鎖</small></div><div class="tgrid">' + cards(PROG.REGIONS, st.rg, 'r') + '</div>';
