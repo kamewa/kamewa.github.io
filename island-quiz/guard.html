@@ -1170,7 +1170,7 @@ function shapeQuestion(o) {
   if (!(answer >= 0 && answer <= 3)) return null;
   const cat = String(o.category || o.subject || "").trim();
   const levels = o.cognitiveLevels ?? o.cognitiveLevel ?? o.bloom;
-  return { id, stem, options, answer, category: LEGACY_CAT[cat] || cat, unit: String(o.unit || "").trim(), volume: String(o.volume || "").trim(), chapter: String(o.chapter || "").trim(), theme: themeOf(o),
+  return { id, stem, options, answer, category: LEGACY_CAT[cat] || cat, unit: String(o.unit || "").trim(), volume: String(o.volume || "").trim(), chapter: String(o.chapter || "").trim(), lesson: String(o.lesson || "").trim(), theme: themeOf(o),
            levels: Array.isArray(levels) ? levels.map(String) : String(levels || "").split(/[、,，/\s]+/).filter(Boolean),
            diff: difficultyOf(levels), image: safeImage(o.image ?? o.imageUrl), explanation: String(o.explanation ?? o.why ?? "").trim(),
            disabled: Boolean(o.disabled ?? o.inactive) };
@@ -1243,6 +1243,7 @@ function lessonUrl(item) {
   const L = lessonLinks;
   if (!L || !/^https:\/\//.test(L.site || "")) return "";
   let hit = L.questions && L.questions[item.id];
+  if (item.lesson && (!hit || hit.lesson !== item.lesson)) hit = { lesson: item.lesson };
   if (!hit) {
     const text = [item.q, ...(item.options || []), item.why || ""].join(" ");
     const kw = (k) => { try { return new RegExp(k).test(text); } catch (e) { return false; } };
@@ -1426,7 +1427,7 @@ function pickLevel(l) {
 
 /* ---------- 作答 ---------- */
 const toItem = (q, spot) => ({ spot: spot || "none", q: q.stem, options: q.options, answer: q.answer, why: q.explanation, img: q.image,
-                               id: q.id, cat: q.category, unit: q.unit, theme: q.theme });
+                               id: q.id, cat: q.category, unit: q.unit, theme: q.theme, lesson: q.lesson });
 function startQuiz() {
   const keep = attempt;
   quiz = level.kind === "practice"

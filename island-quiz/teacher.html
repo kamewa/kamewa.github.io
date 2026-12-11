@@ -509,7 +509,7 @@ function shapeQuestion(o) {
   if (!(answer >= 0 && answer <= 3)) return null;
   const cat = String(o.category || o.subject || "").trim();
   const levels = o.cognitiveLevels ?? o.cognitiveLevel ?? o.bloom;
-  return { id, stem, options, answer, category: LEGACY_CAT[cat] || cat, unit: String(o.unit || "").trim(), volume: String(o.volume || "").trim(), chapter: String(o.chapter || "").trim(), theme: themeOf(o),
+  return { id, stem, options, answer, category: LEGACY_CAT[cat] || cat, unit: String(o.unit || "").trim(), volume: String(o.volume || "").trim(), chapter: String(o.chapter || "").trim(), lesson: String(o.lesson || "").trim(), theme: themeOf(o),
            levels: Array.isArray(levels) ? levels.map(String) : String(levels || "").split(/[、,，/\s]+/).filter(Boolean),
            diff: difficultyOf(levels), image: safeImage(o.image ?? o.imageUrl), explanation: String(o.explanation ?? o.why ?? "").trim(),
            disabled: Boolean(o.disabled ?? o.inactive) };

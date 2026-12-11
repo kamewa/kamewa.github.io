@@ -37,7 +37,8 @@
   "n-america": "namerica",
   "latin-america": "namerica",
   "oceania": "oceania",
-  "polar": "antarctica"
+  "polar": "antarctica",
+  "central-asia": "asia"
  },
  "rules": [
   {
