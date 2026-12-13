@@ -4849,10 +4849,10 @@ const WORLDMAP = (function () {
   const SHAPES = {"glacier": {"d": "M428 280L428 296L452 312L532 320L536 360L588 368L608 388L624 388L632 376L692 376L696 408L752 412L772 428L780 460L796 460L800 440L832 416L872 416L888 400L984 408L1008 420L1008 440L1048 452L1048 504L1180 492L1188 476L1208 476L1212 464L1276 464L1280 436L1352 436L1384 424L1388 404L1452 404L1452 348L1480 344L1480 272L1492 268L1492 244L1472 220L1468 192L1452 192L1448 204L1344 196L1304 160L1244 156L1228 128L1212 128L1180 96L1156 96L1140 108L1136 136L1080 136L988 36L960 32L916 76L904 140L880 160L880 204L892 216L888 284L744 288L736 228L668 228L660 208L628 208L620 188L604 188L600 200L520 208L512 268L448 268Z", "box": [428, 32, 1068, 476]}, "volcano": {"d": "M2812 0L2496 0L2496 36L2456 52L2448 104L2432 124L2368 124L2352 104L2316 100L2300 104L2300 120L2284 124L2276 140L2224 144L2208 180L2136 180L2108 212L2068 212L2036 236L2032 264L2012 264L1996 284L1972 288L1968 316L1948 344L1948 364L2000 380L2004 408L2028 420L2084 424L2088 440L2208 444L2216 476L2268 476L2272 484L2452 476L2460 508L2504 516L2592 508L2600 472L2612 464L2664 460L2692 432L2768 428L2788 420L2800 396L2840 392L2860 376L2856 344L2836 324L2836 300L2816 296L2812 276L2772 264L2772 228L2760 212L2716 208L2712 180L2696 164L2616 160L2620 100L2668 100L2700 84L2716 60L2784 52L2800 36Z", "box": [1948, 0, 916, 520]}, "karst": {"d": "M2808 548L2808 596L2888 616L2892 652L2924 668L3148 668L3152 700L3188 708L3204 744L3276 760L3412 752L3432 772L3520 780L3560 772L3568 732L3648 724L3656 696L3712 696L3716 760L3756 772L3804 764L3804 744L3792 736L3780 704L3780 644L3768 636L3756 592L3736 556L3696 548L3692 512L3676 488L3608 484L3580 424L3552 412L3496 412L3488 392L3460 372L3304 364L3280 324L3236 308L3188 316L3168 352L3068 348L3044 368L3032 400L2964 404L2936 464L2912 464L2896 496L2852 504Z", "box": [2808, 308, 1000, 476]}, "desert": {"d": "M68 972L128 980L136 992L844 900L880 872L936 872L1028 852L1048 836L1048 804L1088 788L1100 748L1084 732L1072 680L1028 656L1012 616L984 608L968 592L920 592L888 548L848 540L796 504L764 512L664 512L628 492L564 492L524 480L476 484L444 496L432 520L360 520L304 536L280 580L204 612L192 624L188 648L136 668L120 700L64 716L56 860L80 864L92 876L92 936L68 952Z", "box": [56, 480, 1048, 516]}, "river": {"d": "M2196 680L2176 632L2144 620L2144 592L2128 572L2108 572L2064 516L2032 516L2012 488L1988 488L1944 432L1892 424L1848 372L1832 372L1792 400L1724 400L1720 420L1660 420L1620 384L1600 384L1568 412L1532 412L1516 444L1496 456L1456 456L1436 476L1408 476L1360 540L1340 540L1312 576L1296 580L1280 612L1248 616L1208 700L1208 716L1220 724L1212 812L1216 824L1248 832L1248 856L1376 868L1400 884L1404 908L1464 916L1496 940L1584 944L1608 932L1704 932L1740 924L1780 896L1920 900L1924 936L2092 944L2104 940L2108 920L2168 912L2172 884L2204 868L2204 844L2144 808L2144 748L2180 732L2180 708L2196 696Z", "box": [1208, 372, 1000, 576]}, "tornado": {"d": "M2320 1028L2344 1036L2344 1060L2384 1076L2428 1080L2432 1124L2464 1148L2568 1160L2592 1172L2600 1192L2620 1204L2732 1220L2736 1256L2824 1288L2896 1288L2968 1312L3048 1316L3088 1296L3136 1292L3156 1268L3244 1248L3244 1236L3256 1228L3308 1228L3368 1208L3376 1180L3436 1152L3432 1052L3416 1020L3360 980L3352 952L3300 936L3268 904L3112 872L3112 808L3124 792L3120 708L3148 700L3148 672L2924 672L2920 692L2848 692L2816 728L2796 728L2776 748L2776 804L2752 808L2748 848L2592 852L2568 872L2444 880L2420 904L2376 924L2368 960L2328 980Z", "box": [2320, 672, 1120, 648]}, "canyon": {"d": "M1384 1136L1372 1128L1360 1088L1336 1076L1316 1020L1228 1004L1216 968L1196 956L1172 956L1148 924L1072 920L1048 908L984 912L968 924L916 932L856 932L848 900L200 984L284 988L292 1000L416 992L416 964L432 956L544 960L540 1020L424 1024L424 1060L412 1080L280 1124L264 1156L232 1172L216 1200L212 1280L196 1284L196 1300L280 1320L304 1344L388 1380L492 1388L648 1376L664 1364L724 1364L728 1400L852 1408L856 1416L872 1400L1000 1404L1092 1380L1140 1336L1196 1328L1240 1308L1252 1296L1252 1264L1264 1252L1352 1220L1356 1184L1384 1168Z", "box": [196, 900, 1192, 520]}, "coast": {"d": "M1500 1220L1556 1232L1576 1248L1584 1280L1624 1296L1748 1308L1752 1332L1776 1340L1908 1340L1928 1352L1976 1352L2004 1364L2060 1360L2064 1352L2176 1352L2212 1380L2284 1380L2324 1400L2416 1400L2420 1408L2448 1408L2476 1392L2468 1348L2384 1324L2360 1308L2360 1288L2344 1276L2256 1252L2240 1240L2240 1220L2208 1200L2208 1140L2228 1136L2228 1108L2212 1104L2196 1068L2152 1060L2148 1024L2064 1028L2044 1000L1880 996L1864 984L1844 984L1828 996L1768 996L1744 1020L1692 1020L1676 1028L1660 1056L1616 1060L1600 1080L1596 1112L1560 1112L1536 1140L1504 1148Z", "box": [1500, 984, 980, 428]}, "savanna": {"d": "M1236 1696L1224 1636L1192 1604L1192 1520L1020 1512L1012 1464L988 1464L980 1476L916 1476L900 1444L860 1436L856 1420L856 1436L832 1452L736 1452L728 1444L676 1440L664 1456L580 1480L444 1476L440 1448L396 1440L384 1460L340 1464L328 1496L260 1508L252 1524L212 1536L200 1556L200 1584L144 1616L136 1660L160 1684L236 1700L248 1712L248 1752L276 1772L324 1780L348 1808L348 1832L384 1844L448 1844L452 1860L516 1868L520 1924L612 1928L660 1944L692 1944L732 1920L804 1912L948 1924L988 1900L1004 1900L1012 1836L1052 1832L1080 1816L1088 1800L1156 1788L1176 1772L1176 1748L1220 1724Z", "box": [136, 1420, 1104, 528]}, "rainforest": {"d": "M1260 1844L1264 1856L1316 1864L1328 1908L1380 1916L1392 1928L1392 1960L1420 1980L1460 1988L1464 2000L1596 1996L1620 2012L1624 2036L1652 2044L1836 2036L1888 2056L2004 2060L2072 2080L2148 2076L2152 2060L2340 2036L2360 2024L2360 1948L2388 1936L2416 1908L2476 1900L2528 1872L2528 1840L2572 1816L2564 1732L2528 1684L2528 1640L2520 1628L2464 1624L2460 1596L2440 1580L2340 1572L2336 1532L2316 1516L2316 1500L2280 1476L2132 1476L2116 1452L2072 1428L2032 1432L1992 1460L1932 1460L1924 1436L1900 1424L1892 1408L1828 1400L1800 1420L1752 1424L1736 1440L1612 1436L1612 1448L1592 1456L1580 1476L1580 1520L1552 1544L1492 1548L1476 1580L1452 1600L1400 1600L1360 1624L1360 1652L1340 1656L1324 1672L1324 1728L1288 1748Z", "box": [1260, 1400, 1316, 684]}, "reef": {"d": "M2724 1568L2724 1604L2740 1616L2748 1640L2788 1644L2788 1728L2824 1748L2824 1772L2836 1784L2876 1784L2888 1816L2944 1824L2956 1844L3092 1860L3100 1872L3248 1872L3252 1848L3292 1832L3332 1832L3336 1816L3360 1808L3380 1788L3420 1784L3432 1748L3480 1744L3484 1636L3472 1632L3472 1584L3424 1576L3400 1552L3400 1516L3384 1504L3352 1500L3344 1476L3268 1472L3264 1452L3244 1452L3216 1436L3148 1436L3132 1420L3020 1420L2996 1444L2920 1444L2908 1464L2876 1464L2876 1480L2856 1496L2832 1496L2796 1528L2764 1528L2752 1568Z", "box": [2724, 1420, 764, 456]}};
   // 名牌的位置（島嶼下緣）、名牌與卡片的主色
   const META = {
-    glacier: { c: '#3E7FB8', lx: 960, ly: 560 },  volcano: { c: '#B8432C', lx: 2410, ly: 545 },  karst: { c: '#3E9A58', lx: 3300, ly: 800 },
-    desert: { c: '#C07A22', lx: 560, ly: 1005 },  river: { c: '#2E8A4E', lx: 1700, ly: 960 },  tornado: { c: '#8A7A1C', lx: 2880, ly: 1330 },
-    canyon: { c: '#C0502A', lx: 790, ly: 1430 },  coast: { c: '#2F86A8', lx: 1990, ly: 1420 },  savanna: { c: '#8E8420', lx: 690, ly: 1950 },
-    rainforest: { c: '#1E7E46', lx: 1920, ly: 2075 },  reef: { c: '#1E9AA8', lx: 3105, ly: 1890 }
+    glacier: { c: '#3E7FB8', lx: 650, ly: 385, px: 1080, py: 350 },  volcano: { c: '#B8432C', lx: 2410, ly: 545, px: 2730, py: 405 },  karst: { c: '#3E9A58', lx: 3300, ly: 800, px: 3280, py: 580 },
+    desert: { c: '#C07A22', lx: 255, ly: 845, px: 520, py: 680 },  river: { c: '#2E8A4E', lx: 1465, ly: 850, px: 2000, py: 705 },  tornado: { c: '#8A7A1C', lx: 2880, ly: 1330, px: 2900, py: 1120 },
+    canyon: { c: '#C0502A', lx: 375, ly: 1310, px: 840, py: 1080 },  coast: { c: '#2F86A8', lx: 1710, ly: 1280, px: 2000, py: 1160 },  savanna: { c: '#8E8420', lx: 690, ly: 1950, px: 840, py: 1640 },
+    rainforest: { c: '#1E7E46', lx: 1920, ly: 2075, px: 1760, py: 1640 },  reef: { c: '#1E9AA8', lx: 3105, ly: 1890, px: 3100, py: 1600 }
   };
   const ORDER = ['glacier', 'volcano', 'karst', 'desert', 'river', 'tornado', 'canyon', 'coast', 'savanna', 'rainforest', 'reef'];
   const el = (tag, at, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; };
@@ -4882,6 +4882,7 @@ const WORLDMAP = (function () {
 @keyframes wmDrift{from{transform:translateX(-60px)}to{transform:translateX(60px)}}
 #worldmap .spark{animation:wmSpark 3.2s ease-in-out infinite}
 @keyframes wmSpark{0%,70%,100%{opacity:0}80%{opacity:.95}}
+#worldmap .pinw{transition:transform .22s cubic-bezier(.3,1.4,.6,1)}
 #worldmap .pin{animation:wmPin 1.3s ease-in-out infinite alternate}
 @keyframes wmPin{from{transform:translateY(0)}to{transform:translateY(-26px)}}
 #worldmap .wx{position:absolute;top:12px;right:12px;z-index:3;padding:calc(5px*var(--k,1)) calc(13px*var(--k,1));border-radius:999px;border:2px solid #fff;background:#FF6B5E;color:#fff;font:400 calc(15px*var(--k,1)) NotoSansTC,sans-serif;cursor:pointer;box-shadow:0 4px 10px rgba(10,60,110,.3)}
@@ -4906,6 +4907,7 @@ const WORLDMAP = (function () {
 <div class="card" role="dialog"><h3></h3><div class="sub"></div><div class="zs"></div><div class="pg"></div><div class="row"><button class="cl">再看看</button><button class="go">前往這座島</button></div></div>`;
     document.body.appendChild(wrap);
     const svg = wrap.querySelector('svg'), card = wrap.querySelector('.card');
+    let pinW = null, pinLift = null, pinPt = null;
     const defs = el('defs', {}, svg);
     { const f = el('filter', { id: 'wmGlow', x: '-20%', y: '-20%', width: '140%', height: '140%' }, defs); el('feGaussianBlur', { stdDeviation: 14 }, f); }
     { const f = el('filter', { id: 'wmShadow', x: '-20%', y: '-20%', width: '140%', height: '160%' }, defs); el('feGaussianBlur', { stdDeviation: 22 }, f); }
@@ -4939,7 +4941,7 @@ const WORLDMAP = (function () {
       el('rect', { x: -nameW / 2, y: -40, width: nameW, height: 80, rx: 40, fill: m.c, stroke: '#FFFFFF', 'stroke-width': 5 }, lg);
       el('text', { x: 0, y: 16, 'font-size': 44, 'text-anchor': 'middle', fill: '#FFFFFF', 'font-family': 'NotoSansTC, sans-serif', 'letter-spacing': 2 }, lg).textContent = M.name;
       g.addEventListener('mouseenter', () => L.classList.add('hov')); g.addEventListener('mouseleave', () => L.classList.remove('hov')); g.addEventListener('focus', () => L.classList.add('hov')); g.addEventListener('blur', () => L.classList.remove('hov'));
-      if (id === opts.current) { const b = S.box, p = el('g', { transform: `translate(${m.lx} ${b[1] + b[3] * 0.42})` }, svg), pp = el('g', { class: 'pin' }, p);
+      if (id === opts.current) { const p = el('g', { transform: `translate(${m.px} ${m.py - 70})` }, svg), pw = el('g', { class: 'pinw' }, p), pp = el('g', { class: 'pin' }, pw); pinW = pw; pinLift = lift; pinPt = [m.px, m.py];
         el('path', { d: 'M0 70 C -40 22 -40 -26 0 -26 C 40 -26 40 22 0 70 Z', fill: '#FF5A4E', stroke: '#FFFFFF', 'stroke-width': 7 }, pp); el('circle', { cx: 0, cy: 4, r: 14, fill: '#FFFFFF' }, pp);
         const t = el('g', { transform: 'translate(0 -66)' }, pp); el('rect', { x: -110, y: -34, width: 220, height: 60, rx: 30, fill: '#FF5A4E', stroke: '#FFFFFF', 'stroke-width': 5 }, t);
         el('text', { x: 0, y: 8, 'font-size': 30, 'text-anchor': 'middle', fill: '#FFFFFF', 'font-family': 'NotoSansTC, sans-serif' }, t).textContent = '你在這裡'; }
@@ -4947,6 +4949,14 @@ const WORLDMAP = (function () {
       g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(id); } });
       nodes[id] = g; labs[id] = L;
     }
+    // 定位針跟著所在的島一起浮起（同樣的位移與放大）
+    function pinSync() {
+      if (!pinW) return; const g = nodes[opts.current], up = g.matches(':hover') || g.classList.contains('sel') || g === document.activeElement;
+      if (up) { const bb = pinLift.getBBox(), ox = bb.x + bb.width / 2, oy = bb.y + bb.height * 0.8;
+        pinW.style.transform = `translate(${((pinPt[0] - ox) * 0.035).toFixed(1)}px, ${((pinPt[1] - oy) * 0.035 - 22).toFixed(1)}px)`; }
+      else pinW.style.transform = '';
+    }
+    if (pinW) { const g = nodes[opts.current]; for (const ev of ['mouseenter', 'mouseleave', 'focus', 'blur']) g.addEventListener(ev, () => setTimeout(pinSync, 0)); }
     // 名牌放在最上層（不被浮起的島蓋住）
     for (const id of ORDER) if (labs[id]) svg.appendChild(labs[id]);
     // 畫面四周緩緩飄動的雲（柔和的白雲團，和底圖的雲融在一起）
@@ -4959,7 +4969,7 @@ const WORLDMAP = (function () {
     let sel = null;
     function select(id) {
       if (sel) { nodes[sel].classList.remove('sel'); labs[sel].classList.remove('sel'); }
-      sel = id; nodes[id].classList.add('sel'); labs[id].classList.add('sel');
+      sel = id; nodes[id].classList.add('sel'); labs[id].classList.add('sel'); pinSync();
       const M = opts.maps[id], pr = opts.progress(id), m = META[id], S = SHAPES[id];
       card.style.setProperty('--c', m.c);
       card.querySelector('h3').textContent = M.name; card.querySelector('.sub').textContent = M.sub;
@@ -4976,7 +4986,7 @@ const WORLDMAP = (function () {
       x = Math.max(12, Math.min(innerWidth - cw - 12, x)); y = Math.max(12, Math.min(innerHeight - ch - 12, y));
       card.style.left = x + 'px'; card.style.top = y + 'px';
     }
-    const unselect = () => { if (sel) { nodes[sel].classList.remove('sel'); labs[sel].classList.remove('sel'); } sel = null; card.classList.remove('show'); };
+    const unselect = () => { if (sel) { nodes[sel].classList.remove('sel'); labs[sel].classList.remove('sel'); } sel = null; card.classList.remove('show'); pinSync(); };
     card.querySelector('.cl').onclick = unselect;
     svg.addEventListener('click', e => { if (!e.target.closest('.isl')) unselect(); });
     // 標誌、標題、關閉鈕貼齊插畫的三個角落（不論螢幕比例），大小跟著插畫縮放，避開島嶼名牌
