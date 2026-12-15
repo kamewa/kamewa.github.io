@@ -155,14 +155,13 @@
     },
     "issue": {
       "name": "晶願守護島",
-      "theme": "區域",
+      "theme": "區域・通識",
       "units": [],
       "practiceCount": 5,
       "assessments": [],
       "examPool": false,
       "themes": [
-        "區域",
-        "通識"
+        "區域・通識"
       ]
     },
     "other": {

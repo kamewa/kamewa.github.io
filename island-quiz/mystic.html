@@ -825,7 +825,7 @@ const DEFAULT_CONFIG = { format: "StarWishIslandsConfig", version: 1, islands: {
   traffic:  { name: "晶軌夢遊島", theme: "交通", units: [], practiceCount: 5, assessments: [] },
   industry: { name: "糖晶工坊島", theme: "產業", units: [], practiceCount: 5, assessments: [] },
   village:  { name: "晶語童話島", theme: "聚落", units: [], practiceCount: 5, assessments: [] },
-  issue:    { name: "晶願守護島", theme: "區域", themes: ["區域", "通識"], units: [], practiceCount: 5, assessments: [] },
+  issue:    { name: "晶願守護島", theme: "區域・通識", themes: ["區域・通識"], units: [], practiceCount: 5, assessments: [] },
   other:    { name: "幻彩祕境島", theme: "", themes: [], units: [], practiceCount: 5, assessments: [], examPool: true }
 } };
 
@@ -874,9 +874,9 @@ const RANK = { 記憶: 0, 理解: 0, 應用: 1, 分析: 2, 評鑑: 2, 創造: 3,
 const PASS_RATE = 0.6; // 答對六成（無條件進位）算過關
 const CONFIG_KEY = "island-quiz-config-draft";
 const LEGACY_CAT = { 南美洲: "美洲", 中南美洲: "美洲", 北美洲: "美洲", 極地: "兩極", 南極洲: "兩極", 台灣: "臺灣" };
-const THEMES = ["位置", "地形", "大氣", "水文", "人口", "產業", "聚落", "交通", "區域", "通識"];
-const THEME_ALIAS = { 氣候: "大氣", 天氣: "大氣", 議題: "通識", 其他: "通識" };
-const LEGACY_ISLAND_THEMES = { 議題: ["區域", "通識"], 其他: [], 氣候: ["大氣"] };
+const THEMES = ["位置", "地形", "大氣", "水文", "人口", "產業", "聚落", "交通", "區域・通識"];
+const THEME_ALIAS = { 氣候: "大氣", 天氣: "大氣", 議題: "區域・通識", 其他: "區域・通識", 區域: "區域・通識", 通識: "區域・通識" };
+const LEGACY_ISLAND_THEMES = { 議題: ["區域・通識"], 其他: [], 氣候: ["大氣"] };
 const LEGACY_THEME = { 位置與範圍: "位置", 水文與海岸: "水文" };
 function themeOf(o) { const t0 = String(o.theme ?? o.topic ?? "").trim(), t = THEME_ALIAS[t0] || t0; if (THEMES.includes(t)) return t; const u = String(o.unit || o.chapter || "").trim(); return LEGACY_THEME[u] || (THEMES.includes(u) ? u : ""); }
 
