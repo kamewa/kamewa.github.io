@@ -58,6 +58,17 @@
 #marks17{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #marks17 span{position:absolute;transform:translate(-50%,-100%);padding:4px 9px;border-radius:7px;background:var(--ink);color:white;box-shadow:0 3px 8px #18252544;font:bold 13px system-ui;white-space:nowrap;margin-top:-8px}
 #marks17 span:after{content:"";position:absolute;top:100%;left:50%;margin-left:-6px;border:6px solid transparent;border-top:9px solid var(--ink)}
+</style><style id="pgwAtlasFix">/* v1.9.1 紙藝模型圖鑑：修正卡片高度被壓成 40px、圖片與文字疊在一起；改為自適應卡片格 */
+#grid14{grid-auto-rows:max-content!important;grid-template-columns:repeat(auto-fill,minmax(clamp(150px,17vw,210px),1fr))!important;gap:14px!important;padding:18px 20px 24px!important;align-items:start}
+#grid14 button{height:auto!important;min-height:0!important;padding:10px 10px 12px!important;gap:6px!important;border-radius:14px!important;background:#fffefa!important;box-shadow:0 2px 8px #3b2f1a14;justify-content:flex-start;overflow:hidden}
+#grid14 button:hover,#grid14 button:focus-visible{background:#fff8e5!important;box-shadow:0 6px 16px #3b2f1a24;transform:translateY(-1px)}
+#grid14 i{flex:none;width:100%;aspect-ratio:4/3;border-radius:10px;background-color:#f1ead9}
+#grid14 b{font-size:clamp(14px,1.2vw,16px);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#grid14 span{font-size:12px;line-height:1.35;color:#7a6548;overflow-wrap:anywhere}
+#grid14 p{grid-column:1/-1;margin:24px 0;text-align:center;color:#7a6548}
+#atlas14 .filter14 select{min-width:140px}
+@media(max-width:700px){#atlas14{width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important}#atlas14 .top14,#atlas14 .filter14{padding:12px 14px!important}#atlas14 h2{font-size:20px!important}#grid14{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;padding:12px!important}#atlas14 input{flex-basis:100%}}
+@media(max-width:360px){#grid14{grid-template-columns:1fr!important}}
 </style></head><body><dialog id="district15" aria-label="街區拼裝室">
 <header><strong>街區拼裝室</strong><button id="add15">＋ 圖鑑選物</button><button id="sample15">示範</button><button id="empty15">清空</button><button id="save15">匯出 JSON</button><button id="read15">讀取</button><input type="file" id="file15" hidden accept=".json"><button id="back15">返回</button></header>
 <div class="era17">
