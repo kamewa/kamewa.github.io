@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Paper GeoWorld CityLife V1.0 Beta 17｜常民街景紙藝資產工坊</title><style>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Paper GeoWorld CityLife V1.0 Beta 19｜常民街景紙藝資產工坊</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f3ede0;color:#39463e;font-family:"Microsoft JhengHei","Noto Sans TC",sans-serif}header{padding:16px 28px 13px;border-bottom:1px solid #d4c9b5;display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font-size:clamp(20px,2.3vw,31px);margin:0;letter-spacing:.04em}header p{font-size:12px;margin:5px 0 0;color:#756a57;letter-spacing:.06em}header span{font-size:13px;color:#596a56}main{max-width:1800px;margin:auto;padding:16px 24px 12px}.stage{position:relative;border:1px solid #c8bba5;border-radius:13px;overflow:hidden;box-shadow:0 9px 25px #57452d1a;background:#dbd1b9}canvas{display:block;width:100%;height:clamp(330px,65vh,1000px);outline:none}.overlay{position:absolute;left:16px;top:16px;pointer-events:none;background:#f7f0e4e8;padding:12px 17px;border-radius:8px;border:1px solid #d8cbb7;box-shadow:0 3px 12px #52493712}.overlay small{display:block;color:#6b735d;margin-bottom:4px}.overlay strong{font-size:18px}.overlay.right{left:auto;right:16px;text-align:right}.overlay.right strong{font-size:15px}.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 0}.button,button,select{font:inherit;font-size:14px;color:#4a5547;background:#fcf8ef;border:1px solid #c8bda8;border-radius:7px;padding:9px 13px;cursor:pointer}button:hover,select:hover{background:#e7e6d4}button.selected{background:#d9e3c9;border-color:#8c9c76;color:#3c5b3b}button.primary{background:#486c52;border-color:#486c52;color:white;min-width:108px}button:disabled{opacity:.5;cursor:default}.spacer{flex:1}.group{display:flex;gap:5px;align-items:center}.group label{font-size:12px;color:#746b5b}.timeline{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:12px 14px;background:#e8e0ce;border:1px solid #d5c9b2;border-radius:9px;font-size:14px}.track{height:19px;position:relative;display:flex;align-items:center}.track:before{position:absolute;content:"";left:0;right:0;height:6px;background:#c7baa3;border-radius:9px}.fill{position:absolute;left:0;width:0;height:6px;border-radius:9px;background:#6e8d66;pointer-events:none}.track input{position:relative;width:100%;margin:0;accent-color:#486c52;cursor:pointer;opacity:.77}.stats{display:flex;gap:26px;align-items:center;padding:11px 0;color:#6b6b59;font-size:13px;flex-wrap:wrap}.stats b{color:#39463e;margin-left:5px}.note{margin:0;font-size:12px;line-height:1.7;color:#786e5e}#notice{color:#8d5438;font-weight:bold}.legend{display:flex;gap:8px;flex-wrap:wrap}.key{display:flex;align-items:center;gap:5px}.dot{width:9px;height:9px;border-radius:50%;background:#739266}.dot.fold{background:#ca8a56}@media(max-width:680px){header{padding:12px 14px}header span{display:none}main{padding:10px}canvas{height:55vh}.overlay{left:8px;top:8px;padding:8px}.overlay.right{right:8px;left:auto}.overlay strong{font-size:14px}.toolbar{gap:5px}.spacer{display:none}.stats{gap:12px}.button,button,select{padding:8px;font-size:13px}}
 .hidden{display:none!important}.workshop-panel{padding:13px 15px;background:#e8e0ce;border:1px solid #d5c9b2;border-radius:9px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.workshop-panel select{max-width:100%}.workshop-panel input[type=range]{flex:1;min-width:100px;accent-color:#486c52}.workshop-panel input[type=number]{width:100px;padding:7px;border:1px solid #c8bda8;border-radius:7px}.workshop-panel strong{min-width:44px}.workshop-panel p{width:100%;margin:0;font-size:13px;color:#71644e}.route-map{position:absolute;bottom:15px;right:15px;background:#f7f0e4ed;border:1px solid #d7c9b0;border-radius:9px;padding:7px 9px 5px;pointer-events:none;box-shadow:0 4px 12px #3a35251a}.route-map small{font-size:12px;color:#756a57}.route-map canvas{width:230px;height:100px;display:block}.controls-extra{display:flex;gap:17px;flex-wrap:wrap;font-size:13px;margin:11px 1px 3px;color:#5c6557}.controls-extra input{accent-color:#486c52;vertical-align:middle}#importSegment{max-width:55vw}@media(max-width:680px){.route-map canvas{width:130px;height:64px}.route-map{bottom:7px;right:7px}}.lesson-panel{background:#fffaf0;border:1px solid #d6cbb5;border-radius:12px;padding:18px;margin:16px 0}.lesson-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.lesson-panel h2{margin:0;font-size:21px}.lesson-panel h3{font-size:16px;margin:8px 0}.lesson-panel p{font-size:14px;color:#746a57;line-height:1.6}.lesson-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.lesson-grid article{border:1px solid #ded3bf;border-radius:9px;padding:14px;background:#f8f1e4}.part-controls{display:flex;gap:7px;flex-wrap:wrap}.compare{display:grid;gap:6px}.compare div{background:#e9e2d0;padding:9px;border-radius:6px;display:flex;gap:10px}.compare b{color:#556e4f}.questions section{margin-bottom:14px}.questions button{display:block;margin:5px 0;width:100%;text-align:left}.questions strong{font-size:14px}.questions p{margin:5px 0}.questions .correct{color:#41694b}.questions .incorrect{color:#9a553d}#lessonScore{font-size:12px;color:#796f5e;font-weight:normal}.lesson-panel details{margin-top:13px;font-size:13px}.lesson-panel a{color:#426c55}.lesson-panel summary{cursor:pointer}@media(max-width:800px){.lesson-grid{grid-template-columns:1fr}}.director-panel{margin:13px 0;background:#fff9ed;border:1px solid #d1c5ac;border-radius:12px;padding:15px;box-shadow:0 5px 15px #67573b12}.director-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}.director-head h2{margin:0;font-size:20px}.director-head p{margin:3px 0;color:#71634f;font-size:13px}.director-now{text-align:right;color:#426951}.director-now strong,.director-now small{display:block;white-space:nowrap}.director-controls,.director-event,.director-footer{display:flex;gap:9px;flex-wrap:wrap;align-items:end}.director-controls label,.director-event label{display:grid;gap:4px;font-size:12px;color:#756b57}.director-controls input,.director-event input{font:inherit;color:#39463e;border:1px solid #c9bda3;border-radius:6px;padding:7px;width:92px;background:#fffaf1}.director-controls select,.director-event select{max-width:325px}.director-chart{margin-top:12px;border:1px solid #d4c8b0;border-radius:8px;overflow:hidden}.director-chart canvas{height:140px!important;width:100%;cursor:crosshair;display:block}.director-legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:#756b57;padding:8px 0}.director-legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:4px}.director-event{padding:11px 0;border-top:1px solid #e0d5bf}.event-readout{display:flex;align-items:center;gap:10px;padding:8px;color:#6f6758;font-size:13px}.event-readout b{color:#416c54}.director-footer{align-items:center;border-top:1px solid #e4d8c0;padding-top:9px;font-size:12px;color:#7a6956}.director-footer span{flex:1}.director-footer button{white-space:nowrap}@media(max-width:720px){.director-controls input,.director-event input{width:76px}.director-event select{max-width:80vw}.director-head h2{font-size:18px}.director-now small{font-size:11px}}
 .paper-panel{margin:12px 0;padding:14px 15px;background:#fffaef;border:1px solid #d2c6ad;border-radius:12px;box-shadow:0 5px 16px #53462d11}.paper-head{display:flex;justify-content:space-between;gap:12px;margin-bottom:10px}.paper-head h2{margin:0;font-size:20px}.paper-head p,.paper-field small{font-size:12px;color:#746957;margin:4px 0}.paper-book{text-align:right;color:#426951}.paper-book small,.paper-book strong{display:block}.paper-grid{display:grid;grid-template-columns:1.4fr 1fr 1.35fr;gap:12px}.paper-field{display:flex;flex-direction:column;gap:5px;padding:10px;border:1px solid #e0d5bf;border-radius:8px;background:#f7f0e1}.paper-field label{font-size:13px;color:#5e6151}.paper-field select,.paper-field input[type=number]{font:inherit;border:1px solid #c9bda3;border-radius:6px;padding:7px;color:#39463e;background:#fffaf1;max-width:100%}.paper-field input[type=number]{width:100px}.paper-buttons{display:flex;flex-wrap:wrap;gap:5px}.stage{perspective:1200px}.paper-page-overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;overflow:hidden;z-index:10;pointer-events:none;background:#56493433}.paper-page-sheet{width:90%;height:90%;display:flex;flex-direction:column;justify-content:center;align-items:center;background:repeating-linear-gradient(0deg,#f5e9d2 0,#f5e9d2 3px,#f2e5ce 4px,#f5e9d2 5px);color:#485844;border:2px solid #bfac89;border-radius:8px;box-shadow:0 12px 30px #352b2255;transform-origin:left center;backface-visibility:visible}.paper-page-sheet small{font-size:clamp(15px,2vw,24px);letter-spacing:.15em}.paper-page-sheet strong{font-size:clamp(26px,4vw,54px);font-family:serif;margin-top:12px}
@@ -69,7 +69,22 @@
 #atlas14 .filter14 select{min-width:140px}
 @media(max-width:700px){#atlas14{width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important}#atlas14 .top14,#atlas14 .filter14{padding:12px 14px!important}#atlas14 h2{font-size:20px!important}#grid14{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;padding:12px!important}#atlas14 input{flex-basis:100%}}
 @media(max-width:360px){#grid14{grid-template-columns:1fr!important}}
-</style></head><body><dialog id="district15" aria-label="街區拼裝室">
+</style></head><body><style>
+#book18{padding:0;border:none;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;color:#fff7dd;background:#eadabd;font:15px system-ui;overflow:hidden}
+#book18 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#book18 .badge,#book18 .bar,#book18 .close18{position:absolute;box-shadow:0 6px 24px #46291526}
+#book18 .badge{left:3%;top:4%;padding:14px 22px;background:#153e36;border-left:6px solid #d75032;border-radius:4px;pointer-events:none}
+#book18 b{display:block;letter-spacing:.12em;font:bold clamp(20px,2vw,33px) serif;margin:4px 0}
+#book18 small{color:#f5ca83;letter-spacing:.12em}
+#book18 .bar{bottom:3%;left:50%;transform:translateX(-50%);display:flex;gap:4px;background:#fff9eaeF;border-radius:16px;padding:7px;width:max-content;max-width:95%;flex-wrap:wrap;justify-content:center}
+#book18 button,#enter18{border:0;border-radius:10px;padding:10px 14px;background:transparent;color:#23463c;font:bold 15px system-ui;cursor:pointer;white-space:nowrap}
+#book18 button:hover{background:#eddbbc}
+#book18 button.on,#enter18{background:#af3725;color:white}
+#book18 .close18{right:3%;top:4%;background:#fff9ea}
+@media(max-width:750px){#book18 button{font-size:12px;padding:7px}#book18 .badge{padding:8px;font-size:11px}}
+</style>
+<dialog id="book18"><canvas id="street18"></canvas><div class="badge"><small>紙上府城　 /　BETA 19</small><b id="caption18">府城一隅</b>拖曳環視 · 滾輪縮放 · 虛構街景</div><button class="close18" id="back18">返回主程式 ↗</button><div class="bar"><select id="forest19" aria-label="樹木特寫" style="font:bold 15px system-ui;color:white;background:#165349;padding:7px;border-radius:10px"><option value="">樹木特寫</option></select><button id="edit19">去種樹</button><button id="v180">午後全景</button><button id="v181">牛肉湯</button><button id="v182">茶作</button><button id="v183">麵包坊</button><button id="v184">廟埕</button><button id="v185">俯視</button><button id="fold18">↻ 展開立體書</button></div></dialog>
+<dialog id="district15" aria-label="街區拼裝室">
 <header><strong>街區拼裝室</strong><button id="add15">＋ 圖鑑選物</button><button id="sample15">示範</button><button id="empty15">清空</button><button id="save15">匯出 JSON</button><button id="read15">讀取</button><input type="file" id="file15" hidden accept=".json"><button id="back15">返回</button></header>
 <div class="era17">
 <button id="maptools17">底圖與標記 ▾</button><select id="era17" aria-label="年代"></select>
@@ -85,7 +100,7 @@
 <button id="pin17">新增標記</button><select id="pins17" aria-label="選擇標記"></select><button id="edit17">改標記</button><button id="drop17">刪標記</button>
 <label><input type="checkbox" id="hide17">隱藏標記</label><button id="done17">回到選取</button></div>
 <div class="actions15"><select aria-label="選擇已放置的模型" id="sel15"></select><button id="rot15">旋轉 90°</button><button id="copy15">複製</button><button id="del15">刪除</button><button id="undo15">復原</button><button id="redo15">重做</button><label><input id="snap15" type="checkbox" checked> 格線與路緣吸附</label></div>
-<div class="plan16"><select id="tool16" aria-label="規劃工具"><option value="">選取與移動</option><option value="pan">拖移底圖</option><option value="pin">放置標記</option><option value="line">直線／斜線道路</option><option value="curve">手繪曲線道路</option><option value="remove">點選刪路</option><option value="1">住宅區</option><option value="2">商業區</option><option value="3">工業區</option><option value="4">公共設施</option><option value="5">綠地</option><option value="0">清除分區</option></select>
+<div class="plan16" style="background:#e0ebd3"><strong>臺灣樹木</strong><select id="species19" aria-label="樹種"></select><select id="size19" aria-label="樹木尺寸"><option value="0">小樹</option><option value="1" selected>中樹</option><option value="2">大樹</option></select><button id="plant19">點地種樹</button><button id="stop19">選取與移動</button><button id="swap19">替換選中樹木</button></div><div class="plan16"><select id="tool16" aria-label="規劃工具"><option value="">選取與移動</option><option value="tree">連續種樹</option><option value="pan">拖移底圖</option><option value="pin">放置標記</option><option value="line">直線／斜線道路</option><option value="curve">手繪曲線道路</option><option value="remove">點選刪路</option><option value="1">住宅區</option><option value="2">商業區</option><option value="3">工業區</option><option value="4">公共設施</option><option value="5">綠地</option><option value="0">清除分區</option></select>
 <label>寬<input id="width16" type="number" min="40" max="160" step="2" value="100"></label><label>深<input id="depth16" type="number" min="40" max="140" step="2" value="76"></label><button id="resize16">調整底板</button><button id="blank16">空白底板</button><label><input type="checkbox" id="face16" checked>自動朝路</label><button id="csv16">面積 CSV</button></div>
 <div id="stats16"></div>
 <div id="viewport15"><canvas id="map15" aria-label="街區編輯區"></canvas><div id="marks17"></div><div class="views15"><button id="top15">俯視</button><button id="iso15">斜視</button><button id="eye15">街道</button><button id="near15">＋</button><button id="far15">－</button></div></div>
@@ -95,7 +110,7 @@
 <div class="top14"><div><small>PAPER GEOWORLD　/　CITY LIFE</small><h2 id="title14">紙藝模型圖鑑</h2></div><button id="close14">關閉 ✕</button></div>
 <div class="filter14"><input type="search" id="query14" placeholder="搜尋名稱、代碼或類別" aria-label="搜尋模型"><select id="type14" aria-label="模型類別"><option value="">全部類別</option></select><output id="count14" aria-live="polite"></output></div>
 <div id="grid14"></div></dialog>
-<header><div><h1>紙異地景｜紙藝繪本地景敘事</h1><p>Paper GeoWorld CityLife V1.0 Beta 17 · 迎賓繪本 · 動態走讀</p></div><span><span id="routeInfo">大東門試作路段</span></span></header><main><section id="cl"><div><button id="launch15">街區拼裝室</button><button id="open14">模型圖鑑</button><strong>紙藝光影</strong><select id="period7" aria-label="光照時段"><option value="auto">跟隨時刻</option><option value="day">日景</option><option value="dusk">黃昏</option><option value="night">夜景</option></select><button id="fiber7">紙紋｜浮雕</button><button id="life7">微動畫｜開</button><button id="sports13">運動六站</button><button id="works13">產業五站</button><button id="laneA">飲品與運動選物</button><button id="laneB">府城飯食與烘焙</button><button id="laneC">巷口小吃</button><button id="tour11">建築七站</button><button id="night9">晚間通勤</button><button id="walk8">放學逛街</button><button id="block10">騎樓街景｜開</button><button id="sample7">黃昏街景</button></div><div><button id="clGo">放學遇雨</button><button id="civicGo">公共服務與醫療</button><button id="cultureGo">文化與商業建築</button><button id="quality6">細節｜精細</button><button id="tw0">飲品與運動選物</button><button id="tw1">府城食堂</button><button id="tw2">社區運動公園</button><button id="tw3">工業與配電</button><button id="clTemple">廟埕觀察</button><button id="clOff">關閉城市</button><label><input type="checkbox" id="steady" checked>舒適跟拍</label><strong id="clTime">城市模擬關閉</strong></div>
+<header><div><h1>紙異地景｜紙藝繪本地景敘事</h1><p>Paper GeoWorld CityLife V1.0 Beta 19 · 迎賓繪本 · 動態走讀</p></div><span><span id="routeInfo">大東門試作路段</span></span></header><main><section id="cl"><div><button id="enter18">府城一隅</button><button id="launch15">街區拼裝室</button><button id="open14">模型圖鑑</button><strong>紙藝光影</strong><select id="period7" aria-label="光照時段"><option value="auto">跟隨時刻</option><option value="day">日景</option><option value="dusk">黃昏</option><option value="night">夜景</option></select><button id="fiber7">紙紋｜浮雕</button><button id="life7">微動畫｜開</button><button id="sports13">運動六站</button><button id="works13">產業五站</button><button id="laneA">飲品與運動選物</button><button id="laneB">府城飯食與烘焙</button><button id="laneC">巷口小吃</button><button id="tour11">建築七站</button><button id="night9">晚間通勤</button><button id="walk8">放學逛街</button><button id="block10">騎樓街景｜開</button><button id="sample7">黃昏街景</button></div><div><button id="clGo">放學遇雨</button><button id="civicGo">公共服務與醫療</button><button id="cultureGo">文化與商業建築</button><button id="quality6">細節｜精細</button><button id="tw0">飲品與運動選物</button><button id="tw1">府城食堂</button><button id="tw2">社區運動公園</button><button id="tw3">工業與配電</button><button id="clTemple">廟埕觀察</button><button id="clOff">關閉城市</button><label><input type="checkbox" id="steady" checked>舒適跟拍</label><strong id="clTime">城市模擬關閉</strong></div>
 <div><label>起始時刻 <input id="clStart" type="time" value="16:00"></label>
 <label>天氣 <select id="clSky"><option value="auto">途中轉雨</option><option value="dry">晴天</option><option value="wet">持續下雨</option></select></label>
 <label><input id="clRoof" type="checkbox" checked>候車亭頂棚</label>
@@ -6149,8 +6164,90 @@ function gallery14(){
  $("close14").onclick=()=>dlg.close();q.oninput=f.onchange=render
 }
 
+const species19=[
+ ['榕樹',5.6,2.85,'#286449','#86b935',null,'氣根與寬冠'],
+ ['鳳凰木',5.2,3.25,'#438535','#8fb642','#f14319','平展傘冠・紅花'],
+ ['阿勃勒',5.7,2.35,'#548c33','#abc74b','#ffca16','垂掛金黃花串'],
+ ['木棉',7.4,2,'#729437','#9ab843','#ef4619','落葉花期・輪生枝'],
+ ['臺灣欒樹',6,2.45,'#468239','#a6bf47','#e77e60','秋季蒴果'],
+ ['樟樹',6.9,2.72,'#215a43','#70a342',null,'常綠圓冠'],
+ ['小葉欖仁',6.2,2.35,'#3b8559','#9bbd46',null,'水平層冠'],
+ ['芒果樹',4.8,2.34,'#205844','#75a533','#ff9e19','濃密樹冠・果實'],
+ ['臺灣肖楠',7.5,1.56,'#164e43','#549567',null,'尖塔形樹冠'],
+ ['落羽松',7.3,1.68,'#a73e22','#ef9536',null,'秋冬紅褐葉'],
+ ['大王椰子',8.4,2.1,'#227854','#91b83a',null,'灰白環紋樹幹'],
+ ['檳榔',7.8,1.38,'#287043','#89b041','#e99922','細長幹・橙果']
+];
+const trees19={},sizes19=[.65,1,1.36];
+for(let [i,[name,H,R]] of species19.entries())for(let [s,k] of sizes19.entries())for(let v=0;v<3;v++){
+ let id='TW19-'+i+'-'+s+'-'+v,r=R*k;trees19[id]={id,i,k,v,name:name+'・'+['小','中','大'][s],fit:[r,r,H*k,0]}
+}
+function grow19(m,material){
+ let {i,k,v}=m,[name,H,R,dark,light,flower]=species19[i],seed=127+i*517+v*811,rand=()=>((seed=seed*16807%2147483647)/2147483647),b=new PaperPart,g=pgGroup(name),tau=Math.PI*2;
+ const bark=i>=10?'#ad9776':'#805030',pt=(a,r,h)=>new I(Math.cos(a)*r,h,Math.sin(a)*r);
+ function limb(A,B,r,s,col=bark){
+ let d=B.clone().sub(A).normalize(),u=d.clone().cross(new I(0,0,1)).normalize(),w=d.clone().cross(u),mid=A.clone().lerp(B,.5).toArray();
+ let ring=(p,t,j)=>p.clone().addScaledVector(u,t*Math.cos(j*tau/7)).addScaledVector(w,t*Math.sin(j*tau/7)).toArray();
+ for(let j=0;j<7;j++)b.quad(ring(A,r,j),ring(A,r,j+1),ring(B,s,j+1),ring(B,s,j),j===3&&col===bark?'#704633':col,mid)
+ }
+ function tuft(p,r,h,c,n=9){
+ let a=rand()*tau,top=p.clone().add(new I(0,h,0)).toArray(),low=p.clone().add(new I(0,-h*.72,0)).toArray(),mid=p.toArray();
+ let ring=Array.from({length:n},(_,j)=>pt(a+j*tau/n,r*(.8+.2*rand()),h*(rand()-.5)*.36).add(p).toArray());
+ ring.forEach((q,j)=>{let t=ring[(j+1)%n];b.tri(top,q,t,c,mid);b.tri(low,t,q,c===light?dark:c,mid)})
+ }
+ let trunk=i>=10?.82:i>=6&&i!==7?.98:i===3?.97:.69,th=i===0?.31:i>=10?i===10?.175:.094:.18;
+ c22Lathe(b,0,0,[[0,th*1.6],[.28,th*1.14],[H*trunk*.67,th*.88],[H*trunk,th*.38],[H*trunk,0]],bark,10);
+ if(i>=10){
+ for(let y=.38;y<H*.81;y+=.36){let r=th*(1.16-y/H*.85);c22Lathe(b,0,0,[[y,r],[y+.034,r]],'#655640',10)}
+ for(let j=0;j<15;j++){
+ let a=j*2.4+v,reach=R*(.98-j*.037),rise=H*(.05+j*.008);
+ let at=(t,w=0)=>pt(a,t*reach,H*.82+rise*Math.sin(t*2.12)-t*t*(14-j)*.087).add(pt(a+1.57,w,0)).toArray();
+ for(let l=0;l<10;l++){let t=l/10,f=t+.1;
+ for(let s of [-1,1])b.quad(at(t),at(f),at(f-.035,s*.22*Math.sin(f*Math.PI)),at(t,s*.19*Math.sin(t*Math.PI)),s===1?light:dark)}
+ if(flower)tuft(pt(a,.18,H*.79+rand()*.26),.094,.14,flower,6)
+ }
+ }else if(i===8||i===9||i===6){
+ let n=i===6?4:9;
+ for(let j=0;j<n;j++){
+ let y=H*(.3+.64*j/n),r=R*(1-.85*j/n);
+ for(let l=0;l<8;l++){let a=l*tau/8+j*2+v,p=pt(a,r*.64,y+.14);
+ limb(pt(0,0,y-.15),p,.064,.025);tuft(p,r*.35,i===6?.28:.51,l%3?dark:light);tuft(pt(a,r*.31,y+.24),r*.35,i===6?.22:.68,light)}
+ }tuft(pt(0,0,H*.91),R*.25,H*.09,light)
+ }else{
+ let n=i===3?18:13;
+ for(let j=0;j<n;j++){
+ let a=j*2.4+rand()*.32+v,t=j/n,r=R*(.64-.39*t),y=H*(i===3?.39+.56*t:i===1?.73+.13*t:.56+.3*t);
+ let A=pt(0,0,i===3?y-.7:H*(.27+t*.4)),B=pt(a,r*.63,y-.54),C=pt(a,r,y);
+ limb(A,B,th*.68,.078);limb(B,C,.08,.035);
+ if(i===0&&j<8)for(let q=0;q<3;q++){let p=pt(a+q*.07,r*.63,y-.54);limb(p,pt(a+q*.07,r*.63,q?rand()*1.9:0),.026,.016,'#92603c')}
+ for(let s of [-1,1]){
+ let p=pt(a+s*.37,r+.08,y+rand()*.24);limb(B,p,.046,.016);
+ if(i!==3){tuft(p,R*.31,H*(i===1?.067:.113),j%3?dark:light);tuft(p.clone().add(new I(.08,.26,0)),R*.22,.36,light)}
+ if(flower)for(let l=0;l<4;l++){
+ let q=pt(a+l*1.57,.27,y+(i===2||i===7?-.35:.35)+rand()*.25);q.x+=p.x;q.z+=p.z;
+ if(i===3)limb(p,q,.023,.01);
+ if(i===2)for(let f=0;f<5;f++){tuft(q,.127-f*.018,.103,flower,6);q.y-=.135}
+ else tuft(q,i===7?.087:.16,i===7?.15:.17,flower,7)
+ }
+ }}
+ if(i!==3)tuft(pt(0,0,H*.85),R*.36,H*.15,light)
+ }
+ let radius=0,height=0;for(let j=0;j<b.p.length;j+=3){radius=Math.max(radius,Math.hypot(b.p[j],b.p[j+2]));height=Math.max(height,b.p[j+1])}
+ let mesh=pgAdd(g,b,material,name);mesh.scale.set(k*R/radius,k*H/height,k*R/radius);
+ g.userData.apply=t=>{g.visible=t>0;g.scale.y=Math.max(.001,t*t*(3-2*t))};return g
+}
 const District15=(()=>{
- const dialog=$("district15"),cv=$("map15"),ids=Object.keys(fit14),valid=new Set(ids),limit=100,format="PGW-CityLife-16";
+ const bounds19={...fit14,...Object.fromEntries(Object.values(trees19).map(t=>[t.id,t.fit]))},meta19=id=>trees19[id]||fineMeta(id);
+ let variant=0;
+ function plant19(x,z){
+ let id='TW19-'+$('species19').value+'-'+$('size19').value+'-'+variant;
+ let p={id,x:Math.round(x*10)/10,z:Math.round(z*10)/10,r:variant};
+ if(list.length>=limit)return msg('街區已達 100 件',true);
+ let err=problem(p);if(err)return msg(err+'，請換位置或選小樹',true);
+ commit([...list,p],list.length);variant=(variant+1)%3
+ }
+
+ const dialog=$("district15"),cv=$("map15"),ids=Object.keys(bounds19),valid=new Set(ids),limit=100,format="PGW-CityLife-16";
  const sample=[["HC",-30,-18,0],["QA",-10,-11,0],["TP",13,-11,0],["QB",25,-11,0],["QJ",36,-11,0],["QQ",19,15,2],["LB",-18,14,2],["AH",-34,11,2],["AH",-43,11,2],["QV",40,17,2]].map(([s,x,z,r])=>({id:"PGW-"+s+"01",x,z,r}));
  let list=[],objects=[],sel=-1,history=[],future=[],world,cam,draw,ring,gesture,view="top",zoom=1,tx=0,tz=0;
  const clamp=(n,l,h)=>Math.min(h,Math.max(l,n));
@@ -6243,7 +6340,7 @@ const District15=(()=>{
  }
  }
  function validate(p){
- check(p);verifyMap(p);for(let [i,q] of list.entries()){let e=problem(q,i,list,p);if(e)throw Error(fineMeta(q.id).name+"："+e)}
+ check(p);verifyMap(p);for(let [i,q] of list.entries()){let e=problem(q,i,list,p);if(e)throw Error(meta19(q.id).name+"："+e)}
  }
  function update(p){
  try{validate(p);commit(list,sel,p);return true}catch(e){paint(plan);show();msg(e.message+"，已保留原配置",true);return false}
@@ -6407,13 +6504,13 @@ const District15=(()=>{
  $("drop17").onclick=()=>commit(list,sel,{...plan,pins17:plan.pins17.filter((_,i)=>i!==+$("pins17").value)})
  }
 
- function half(p){let [x,z]=fit14[p.id];return p.r%2?[z,x]:[x,z]}
+ function half(p){let [x,z]=bounds19[p.id];return p.r%2?[z,x]:[x,z]}
  function problem(p,skip=-1,arr=list,site=plan){
  if(!p||!valid.has(p.id)||![p.x,p.z].every(Number.isFinite)||![0,1,2,3].includes(p.r))return "模型代碼或座標無效";
  let [a,b]=half(p);
  if(Math.abs(p.x)+a>site.w/2-.2||Math.abs(p.z)+b>site.h/2-.2)return "超出底板";
  if(blocked(site,p.x,p.z,a,b))return "請留出道路與人行道";
- for(let [i,q] of arr.entries()){if(i===skip)continue;let [c,d]=half(q);if(Math.abs(q.x-p.x)<a+c+.12&&Math.abs(q.z-p.z)<b+d+.12)return "與"+fineMeta(q.id).name+"重疊"}
+ for(let [i,q] of arr.entries()){if(i===skip)continue;let [c,d]=half(q);if(Math.abs(q.x-p.x)<a+c+.12&&Math.abs(q.z-p.z)<b+d+.12)return "與"+meta19(q.id).name+"重疊"}
  return ""
  }
  function snap(p){
@@ -6422,7 +6519,7 @@ const District15=(()=>{
  }
  function msg(s,bad=false){$("msg15").textContent=s;$("msg15").style.color=bad?"#b73220":"#184d40"}
  function model(p){
- let g=pgGroup(p.id),o=fineAsset(mat,p.id);o.userData.apply(1);o.position.y-=fit14[p.id][3];g.add(o);world.add(g);return g
+ let g=pgGroup(p.id),o=trees19[p.id]?grow19(trees19[p.id],mat):fineAsset(mat,p.id);o.userData.apply(1);o.position.y-=bounds19[p.id][3];g.add(o);world.add(g);return g
  }
  function release(g){world.remove(g);g.traverse(o=>{if(o.isMesh&&!o.geometry.userData.pgwShared)o.geometry.dispose()})}
  function pose(i,p){objects[i].position.set(p.x,.015,p.z);objects[i].rotation.y=p.r*Math.PI/2}
@@ -6433,10 +6530,10 @@ const District15=(()=>{
  }
  function ui(){
  let pick=$("sel15");pick.replaceChildren();
- for(let [i,p] of list.entries()){let opt=document.createElement("option");opt.value=i;opt.textContent=(i+1)+" · "+fineMeta(p.id).name;pick.appendChild(opt)}
+ for(let [i,p] of list.entries()){let opt=document.createElement("option");opt.value=i;opt.textContent=(i+1)+" · "+meta19(p.id).name;pick.appendChild(opt)}
  pick.value=sel;for(let id of ["copy15","del15","rot15"])$(id).disabled=sel<0;
  $("undo15").disabled=!history.length;$("redo15").disabled=!future.length;
- let p=list[sel];msg(list.length+" 件"+(p?"　"+fineMeta(p.id).name+"　"+p.r*90+"°　("+p.x.toFixed(1)+", "+p.z.toFixed(1)+")":"　請從圖鑑選物"));show()
+ let p=list[sel];msg(list.length+" 件"+(p?"　"+meta19(p.id).name+"　"+p.r*90+"°　("+p.x.toFixed(1)+", "+p.z.toFixed(1)+")":"　請從圖鑑選物"));show()
  }
  function sync(next,i,site=plan){if(site!==plan){plan=site;paint(plan);refresh17();if(view==="eye")setView("top");else resize()}
  gesture=null;let prev=objects;objects=next.map((p,j)=>list[j]?.id===p.id?prev[j]:model(p));
@@ -6513,7 +6610,7 @@ const District15=(()=>{
  let d=ray(e),o=cam.position,best=Infinity,index=-1;
  list.forEach((p,i)=>{
  let [a,b]=half(p),lo=0,hi=Infinity;
- for(let [key,c,r] of [["x",p.x,a],["z",p.z,b],["y",fit14[p.id][2]/2,fit14[p.id][2]/2]]){
+ for(let [key,c,r] of [["x",p.x,a],["z",p.z,b],["y",bounds19[p.id][2]/2,bounds19[p.id][2]/2]]){
  let u=(c-r-o[key])/(d[key]||1e-12),v=(c+r-o[key])/(d[key]||1e-12);
  lo=Math.max(lo,Math.min(u,v));hi=Math.min(hi,Math.max(u,v))
  }
@@ -6522,6 +6619,15 @@ const District15=(()=>{
  }
  function wheel(s){if(view==="eye")travel(3*s);else zoom=clamp(zoom*(s>0?1.2:1/1.2),.7,6);resize()}
  function wire(){tools16();wire17();
+ $('species19').innerHTML=species19.map(([n],i)=>'<option value="'+i+'">'+n+'</option>').join('');
+ $('species19').value='0';$('size19').value='1';
+ $('plant19').onclick=()=>{$('tool16').value='tree';setView("top");msg("點空地可連續種樹，選「選取與移動」結束")};
+ $('stop19').onclick=()=>{$('tool16').value='';ui()};
+ $('species19').onchange=$('size19').onchange=$('plant19').onclick;
+ $('swap19').onclick=()=>{
+ let p=list[sel];if(!p||!trees19[p.id])return msg('請先選取一棵已種的樹',true);
+ move({...p,id:'TW19-'+$('species19').value+'-'+$('size19').value+'-'+trees19[p.id].v})};
+
  $("launch15").onclick=()=>{
  playing=false;p21Playing=false;$("play").textContent="▶ 繼續";dialog.showModal();
  if(!draw){board();sync(sample,0);setView("top");if(window.ResizeObserver)new ResizeObserver(resize).observe(cv)}
@@ -6544,6 +6650,7 @@ const District15=(()=>{
  cv.onwheel=e=>{e.preventDefault();wheel(e.deltaY<0?1:-1)};
  cv.onpointerdown=e=>{
  if(gesture||e.button!==0)return;cv.setPointerCapture(e.pointerId);
+ if(view!=="eye"&&$("tool16").value==="tree"){let p=ground(e);plant19(p.x,p.z);return}
  if(view!=="eye"&&$("tool16").value==="pin"){
  let {x,z}=ground(e);if(Math.abs(x)>plan.w/2||Math.abs(z)>plan.h/2)return msg("請點在底板內",true);
  pin17({x,z,kind:$("kind17").value||"地名"});return}
@@ -6568,7 +6675,7 @@ const District15=(()=>{
  cv.onpointerup=e=>{if(gesture?.id!==e.pointerId)return;let a=gesture;if(a.pan){gesture=null;if(a.m)mapChange(a.m);return}if(a.tool){stroke(e,true);gesture=null;return}gesture=null;if(a.next)move(a.next)};
  cv.onpointercancel=dialog.onclose=()=>{if(gesture?.pan)refresh17();if(gesture?.tool){paint(plan);show()}if(gesture?.next){pose(sel,list[sel]);show()}gesture=null}
  }
- return {wire,add,timeline,import17,change17,load,problem,snap,totals,snapshot:()=>({format,plan:structuredClone(plan),items:list.map(p=>({...p}))})}
+ return {plant19,wire,add,timeline,import17,change17,load,problem,snap,totals,snapshot:()=>({format,plan:structuredClone(plan),items:list.map(p=>({...p}))})}
 })();
 
 function buildInspector(){
@@ -7014,12 +7121,124 @@ function init(){
  $("wind").onchange=e=>{wind=e.target.checked;applyProgress(progress,true)};
  $("autoPause").onchange=e=>{autoPause=e.target.checked;lastFocus=-Infinity;directorStops.clear()};
  $("nextStop").onclick=()=>{if(mode==="workshop")return;let q=waypoints.find(v=>v.x-6>progress+.25);playing=false;if(q){lastFocus=q.x;directorJump(Math.max(0,q.x-6));directorStops.add(q.x.toFixed(4)+"|"+q.name)}else directorJump(LENGTH);$("play").textContent=progress>=LENGTH-.01?"▶ 重播":"▶ 繼續"};
- $("assetSelect").onchange=e=>inspect(e.target.value);$("assetProgress").oninput=e=>{p21Playing=false;$("assetPlay").textContent="▶ 播放展開";inspectProgress(Number(e.target.value)/100)};$("export").onclick=save4k;document.addEventListener("keydown",e=>{if($("district15").open)return;if(e.target&&["INPUT","SELECT","BUTTON"].includes(e.target.tagName))return;if(e.code==="Space"){e.preventDefault();toggle()}});
+ $("assetSelect").onchange=e=>inspect(e.target.value);$("assetProgress").oninput=e=>{p21Playing=false;$("assetPlay").textContent="▶ 播放展開";inspectProgress(Number(e.target.value)/100)};$("export").onclick=save4k;document.addEventListener("keydown",e=>{if($("district15").open||$("book18").open)return;if(e.target&&["INPUT","SELECT","BUTTON"].includes(e.target.tagName))return;if(e.code==="Space"){e.preventDefault();toggle()}});
  window.addEventListener("resize",resize);if(window.ResizeObserver)new ResizeObserver(resize).observe(canvas);resize();$("position").max=LENGTH;directorWire();paperWire();p21Wire();c22Wire();slWire();$("civicGo").onclick=civicDemo;$("cultureGo").onclick=()=>slDemo(7);$("quality6").onclick=detailToggle;$("tw0").onclick=()=>slDemo(8);$("tw1").onclick=()=>slDemo(9);$("tw2").onclick=()=>slDemo(10);$("tw3").onclick=()=>slDemo(11);CityLife.wire();Atelier.wire();gallery14();District15.wire();$("steady").onchange=()=>{steady=$("steady").checked;applyProgress(progress,true)};install18UI();open18Payload(pgw17Config);requestAnimationFrame(tick);
  }catch(e){renderFailed=true;$("notice").textContent="3D 無法啟動："+e.message+"。請使用已啟用硬體加速的 Edge / Chrome。";$("play").disabled=true;}
 }
 window.PGWLiving={District15,Atelier,CityLife,civicDemo,slMeta:SL_META,slPick,slDemo,slMixed,slChapters:SL_CHAPTERS,c22Pick,c22Settings:()=>c22Settings,c22Read,c22Demo,c22Meta:C22_META,manifest,routeObjects,scene,camera,configure,applyProgress,inspectionScene,inspect,inspectProgress,validateImport,buildImported,resetLandscape,loadPilot,openLessonPart,get pilotActive(){return pilotActive},get waypoints(){return waypoints},get path(){return PATH},get collisionCount(){return collisionCount},get inspection(){return inspection},get progress(){return progress},get rider(){return rider},get mode(){return mode},get directorEvents(){return directorEvents},get director(){return director},directorPreset,directorJump,directorTickStep,directorCamera,eventPlan,open18Payload,directorRebuild,get directorStops(){return directorStops},setAutoPause(v){autoPause=!!v;directorStops.clear()},setPlaying(v){playing=!!v},get playing(){return playing},get cameraTarget(){return controls?.target},paperSet,effectOf,paperMotion,get paperRoad(){return paperRoad},get paperRoll(){return paperRoll},get paperTurn(){return paperTurn},bookTurnTick,startBookTurn,bookChapters,paperExport,paperImport};
 init();
+function streetBook(){
+ let specimen=null;
+ const picker=$('forest19');
+ picker.innerHTML+=species19.map(([n],i)=>'<option value="'+i+'">'+n+'</option>').join('');
+ picker.value='';
+ $('edit19').onclick=()=>{let id=picker.value;dialog.close();$('launch15').onclick();if(id!=='')$('species19').value=id;$('plant19').onclick()};
+ function leaveTree(){
+ if(!specimen)return;
+ world.remove(specimen);specimen.traverse(o=>{if(o.isMesh)o.geometry.dispose()});specimen=null;picker.value='';
+ for(let o of world.children)o.visible=true;
+ for(let [o] of items)o.userData.apply?.(1);
+ }
+ picker.onchange=()=>{
+ let id=picker.value;if(id==='')return focus(0);
+ cancelAnimationFrame(frameId);leaveTree();picker.value=id;
+ for(let o of world.children)if(!o.isLight)o.visible=false;
+ let m=trees19['TW19-'+id+'-1-0'],[name,H,R,,,,note]=species19[id];
+ specimen=grow19(m,mat);world.add(specimen);
+ let tile=new PaperPart;for(let j=0;j<4;j++)c22Lathe(tile,0,0,[[-.14*(j+1),0],[-.14*(j+1),R+.38],[-.14*j,R+.38],[-.14*j,0]],['#bbc876','#f7dc9b','#9f623a','#244e43'][j],32);
+ pgAdd(specimen,tile,mat,'圓形紙座');
+ view=6;x=z=0;y=H*.46;angle=.38;pitch=.23;radius=Math.max(H*2.42,R*4.9);
+ $('caption18').textContent=name+' · '+note;
+ for(let j=0;j<6;j++)$('v18'+j).classList.toggle('on',false);render()
+ };
+
+ const dialog=$('book18'),cv=$('street18'),world=new Tr,cam=new Re(34,1,.1,300),items=[],titles=['府城一隅','溫體牛肉湯','午後一盞茶','金角出爐','廟埕燈火','街區平面'];
+ let draw,angle,pitch,radius,x,y,z,drag,start=0,frameId,view=0;
+ function build(){
+ draw=new renderer.constructor({canvas:cv,antialias:true});draw.outputColorSpace=Ae;draw.shadowMap.enabled=true;draw.shadowMap.type=Va;draw.setPixelRatio(Math.min(1.65,window.devicePixelRatio||1));
+ world.background=new Bt('#f0e1c6');world.add(new Dr(0xfff5df,0xe2b49e,1.74));
+ let sun=new Ur(0xffe4b9,2.62);sun.position.set(-29,38,31);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-29,right:29,top:23,bottom:-23,near:1,far:120});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.022;sun.shadow.bias=-.00012;world.add(sun);
+ const paper=mat.clone();paper.map=pgPaperTexture();paper.bumpMap=paper.map;paper.bumpScale=.029;
+ function put(id,X,Z,S=1,Y=0,rot=0){
+ let o=id==='tree'?grow19(trees19['TW19-'+(X<0?Z<0?10:1:Z<0?6:2)+'-1-0'],paper):fineAsset(paper,'PGW-'+id,S);
+ o.scale.setScalar(S);o.position.set(X,Y,Z);o.rotation.y=rot;world.add(o);o.userData.apply?.(1);items.push([o,(X+22)*12+(Z<0?0:240)]);return o}
+ const ink='#333336',red='#dd3b22',gold='#ffbc39',white='#ffedbd',green='#106451',brown='#864529';
+ let b=new PaperPart,box=(...a)=>b.box(...a),rod=(x,y,X,Y,z,w,c)=>fineBeam(b,[x,y,z],[X,Y,z],w,w,c),pot=(x,z,a,c)=>c22Lathe(b,x,z,a,c,12);
+ for(let i=0;i<6;i++)box(0,-.09-i*.17,0,46,.18,23,[white,'#b17c52','#f8d292',brown,white,green][i]);
+ box(0,.03,7.15,45.6,.06,5.6,'#56515a');
+ for(let i=-10;i<=10;i++)box(i*2,.068,7.15,1.18,.012,.068,white);
+ for(let j=0;j<8;j++)box(12,.078,4.78+j*.68,2.46,.015,.36,white);
+ for(let j=0;j<3;j++)for(let i=-22;i<=22;i++){
+ let Z=[3.85,10.55,11.14][j];box(i,.096,Z,.986,.17,j?.56:.94,['#deab7d','#e8c395','#d69c72','#ecc79c'][(i*i+j)%4]);
+ if(j===1&&i%2===0){for(let s of [-1,1])for(let t of [-1,1])box(i+s*.107,.188,Z+t*.107,.18,.015,.18,s===t?green:white)}
+ if(!j)box(i,.119,4.32,.99,.18,.09,i%4?red:white)
+ }
+ box(0,.055,-4,45.6,.11,14.8,'#acbb68');
+ pgAdd(world,b,paper,'六層裝幀與花磚步道');b=new PaperPart;
+ for(let [id,X] of [['QF01',-15.6],['QB01',-5.4],['QJ01',4.8],['TP02',15.45]])put(id,X,-1.15,1,.115);
+ ['AH04','AH03','AH01','AH05','AH02','AH06'].forEach((id,i)=>put(id,-18.75+7.5*i,-8.55,.75,.115));
+ for(let X of [-21.56,21.56])for(let Z of [-5,1.4])put('tree',X,Z,.42,.12);
+ put('VH01',-10.4,5,.78,.065,-.15);put('VH03',8,4.92,.64,.065,.08);put('VH02',18,8.53,.87,.07);
+ for(let X of [-20.6,-10.5,-.3,9.92,20.85]){
+ box(X,2.52,3.94,.108,4.75,.108,ink);
+ for(let h of [.26,.45,4.74,4.91])box(X,h,3.94,.24,.11,.24,gold);
+ for(let j=-2;j<=2;j++){
+ let u=X+j*.28;pot(u,3.87,[[.19,.1],[.51,.15],[.56,.16]],brown);
+ for(let k=-1;k<=1;k++)rod(u,.49,u+k*.15,.91-.16*Math.abs(k),3.88,.081,k?green:'#73a23b');
+ fineDisc(b,u,.93,3.91,.082,.07,j%2?gold:red,8)
+ }}
+ for(let [a,c] of [[-20.6,-10.5],[-10.5,-.3],[-.3,9.92],[9.92,20.85]]){
+ let H=t=>4.83-2.5*t*(1-t);
+ for(let j=0;j<24;j++)rod(a+(c-a)*j/24,H(j/24),a+(c-a)*(j+1)/24,H((j+1)/24),3.94,.034,ink);
+ for(let j=1;j<10;j++){
+ let u=a+(c-a)*j/10,h=H(j/10),r=j%2?.164:.097;
+ box(u,h-.09,3.94,.026,.2,.026,ink);
+ pot(u,3.94,[[h-.19,0],[h-.2,r*.75],[h-.2-r,r],[h-.2-r*2,r*.78],[h-.21-r*2,0]],j%2?red:gold);
+ for(let f of [0,2])box(u,h-.2-r*f,3.94,r*1.4,.045,r*1.4,brown);
+ box(u,h-.28-r*2,3.94,.032,.16,.032,gold)
+ }}
+ for(let [u,v,C] of [[-17,3.92,green],[-6.8,3.8,red],[2.6,3.74,'#28638b'],[13,3.78,brown],[14,3.8,green]]){
+ for(let s of [-1,1]){rod(u+s*.1,.66,u+s*.16,.27,v,.125,ink);box(u+s*.16,.24,v,.19,.094,.26,brown);rod(u+s*.2,1.04,u+s*.29,.7,v,.125,C)}
+ box(u,.88,v,.4,.6,.32,C);box(u,.9,v+.17,.17,.19,.04,white);fineDisc(b,u,1.42,v,.267,.31,'#f7b678');fineDisc(b,u,1.55,v-.05,.28,.29,ink);
+ for(let s of [-1,1])fineDisc(b,u+s*.105,1.41,v+.17,.031,.03,ink,8);
+ box(u,1.71,v,.69,.067,.56,gold);box(u,1.8,v,.42,.15,.39,gold)
+ }
+ let decorations=pgGroup('府城燈彩');pgAdd(decorations,b,paper,'剪紙人物與花器');world.add(decorations);
+ decorations.userData.apply=p=>decorations.scale.y=Math.max(.001,p);items.push([decorations,1150])
+ }
+ function render(){
+ if(!dialog.open||!draw)return;
+ const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
+ cam.aspect=w/h;cam.updateProjectionMatrix();
+ const R=radius*Math.max(1,(view===0||view===5?1.87:1.25)/cam.aspect);
+ cam.position.set(x+R*Math.sin(angle)*Math.cos(pitch),y+R*Math.sin(pitch),z+R*Math.cos(angle)*Math.cos(pitch));cam.lookAt(x,y,z);draw.render(world,cam)
+ }
+ function resize(){if(draw&&dialog.open){draw.setSize(cv.clientWidth,cv.clientHeight,false);render()}}
+ function focus(i){
+ leaveTree();view=i;x=[0,-15.6,-5.4,4.8,15.45,0][i];z=i===5?0:i===0?0:.8;y=i===5?0:2.25;pitch=i===5?1.57:i===0?.51:.3;angle=i===5?0:i===4?-.33:.28;radius=i===5?49:i===0?55:i===4?18:16;
+ $('caption18').textContent=titles[i];for(let j=0;j<6;j++)$('v18'+j).classList.toggle('on',j===i);render()
+ }
+ function tick(now){
+ let done=true;
+ for(let [o,d] of items){let p=bound((now-start-d)/1100,0,1);if(p<1)done=false;o.userData.apply?.(p)}
+ render();if(!done&&dialog.open)frameId=requestAnimationFrame(tick)
+ }
+ function unfold(){if(specimen)focus(0);cancelAnimationFrame(frameId);start=performance.now();tick(start)}
+ function open(){
+ if(!renderer||!mat)return;
+ if(playing)toggle();
+ dialog.showModal();if(!draw)build();focus(0);resize();
+ if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)unfold();else{for(let [o]of items)o.userData.apply?.(1);render()}
+ }
+ $('enter18').onclick=open;$('back18').onclick=()=>dialog.close();dialog.onclose=()=>cancelAnimationFrame(frameId);
+ $('fold18').onclick=unfold;for(let i=0;i<6;i++)$('v18'+i).onclick=()=>focus(i);
+ cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,angle,pitch]};
+ cv.onpointermove=e=>{if(drag){angle=drag[2]-(e.clientX-drag[0])*.007;pitch=bound(drag[3]+(e.clientY-drag[1])*.006,.07,1.57);render()}};
+ cv.onlostpointercapture=()=>drag=null;
+ cv.onwheel=e=>{e.preventDefault();radius=bound(radius*Math.exp(e.deltaY*.001),6,90);render()};
+ window.addEventListener('resize',resize);if(dialog.showModal){open();picker.value="1";picker.onchange()}
+}
+streetBook();
 
 })();})();
 /*
