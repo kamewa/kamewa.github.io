@@ -48,7 +48,7 @@ footer button{padding:0;text-decoration:underline;text-underline-offset:5px;bord
 .card .go{flex:none;display:grid;place-items:center;border-radius:6px;background:var(--ink);color:#fff;font-size:27px;text-decoration:none}
 .card .go:hover{color:#fff}
 .lesson{font-size:22px;line-height:1.4;padding:6px 0;align-self:flex-start}
-.row{display:flex;flex-wrap:wrap;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;align-items:flex-start}
 .row button{background:var(--soft)}.row button[aria-pressed=true]{background:var(--ink);color:#fff}
 .cats button:not(.all){white-space:nowrap;padding:0 14px;text-align:left}
 .all{white-space:nowrap}
