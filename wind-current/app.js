@@ -1,7 +1,7 @@
 (function () {
 'use strict';
 var $ = function (s) { return document.querySelector(s); };
-var D = Math.PI / 180, WARM = '#D03A26', COLD = '#1B5FC1', INK = '#1B2A33', PLAIN = '#41606E';
+var D = Math.PI / 180, WARM = '#D03A26', COLD = '#1B5FC1', COOL = '#1B8038', KIND = { w: ['暖流', WARM], l: ['涼流', COOL], c: ['寒流', COLD] }, INK = '#1B2A33', PLAIN = '#41606E';
 var app = $('#app'), box = $('#globe'), glc = $('#earth'), oc = $('#over'), card = $('#card');
 var ctx = oc.getContext('2d', { willReadFrequently: true });
 var byId = {}; CURRENTS.forEach(function (c) { byId[c.id] = c; });
@@ -58,7 +58,7 @@ function smooth(p, n) {
   o.push(p[p.length - 1]); return o;
 }
 CURRENTS.forEach(function (c) {
-  c.pts = pack(smooth(c.p, 9)); c.color = c.t === 'w' ? WARM : COLD;
+  c.pts = pack(smooth(c.p, 9)); c.color = KIND[c.t][1];
   c.mid = c.p[Math.floor(c.p.length / 2)];
 });
 SCENES.forEach(function (s) { (s.wind || (s.wind = [])).forEach(function (w, i) { s.wind[i] = pack(smooth(w, 10)); }); });
@@ -387,7 +387,7 @@ function showCard() {
     card.textContent = ''; card.scrollTop = 0; var p = S.page, c = byId[S.cur], b, more = el('div', 'more');
     var add = function (list) { list.forEach(function (t) { more.append(el('p', 't', t)); }); };
     if (c) {
-      b = el('span', 'tag', c.t === 'w' ? '暖流' : '寒流'); b.style.background = c.color; card.append(el('h2', '', c.n), b); add([c.way, c.text]); card.append(more);
+      b = el('span', 'tag', KIND[c.t][0]); b.style.background = c.color; card.append(el('h2', '', c.n), b); add([c.way, c.text]); card.append(more);
     } else if (S.belt || S.cell) {
       var x = S.belt ? BELTS[S.belt] : CELLS[S.cell]; card.append(el('h2', '', x.name)); add(x.text); card.append(more);
     } else {
@@ -413,7 +413,7 @@ function options() {
     o.append(btn('有自轉', S.spin, function () { S.spin = true; options(); }), btn('沒有自轉', !S.spin, function () { S.spin = false; options(); }));
   } else if (p === 'ocean' || p === 'both') {
     if (p === 'ocean') {
-      [['', '全部'], ['w', '暖流'], ['c', '寒流']].forEach(function (k) { o.append(btn(k[1], !S.cur && S.kind === k[0], function () { var had = S.cur; S.kind = k[0]; S.cur = ''; had ? refresh() : options(); })); });
+      [['', '全部'], ['w', '暖流'], ['l', '涼流'], ['c', '寒流']].forEach(function (k) { o.append(btn(k[1], !S.cur && S.kind === k[0], function () { var had = S.cur; S.kind = k[0]; S.cur = ''; had ? refresh() : options(); })); });
       o.append(el('i'));
     }
     OCEANS.forEach(function (q) { var b = btn(q.name, false, function () { fly(q.view); }); b.removeAttribute('aria-pressed'); o.append(b); });
@@ -421,7 +421,7 @@ function options() {
   if (S.scene) o.prepend(btn('全部', !S.cur, function () { S.cur = ''; refresh(); }));
   var e = btn('結束投影', false, project); e.className = 'end'; o.append(e);
   var ks = $('#keys'); ks.textContent = '';
-  if (A && (S.scene || p === 'ocean' || p === 'both')) [[WARM, '暖流'], [COLD, '寒流']].forEach(function (k) { var s = el('span', '', k[1]), i = el('i'); i.style.background = k[0]; s.prepend(i); ks.append(s); });
+  if (A && (S.scene || p === 'ocean' || p === 'both')) ['w', 'l', 'c'].forEach(function (t) { var k = KIND[t], s = el('span', '', k[0]), i = el('i'); i.style.background = k[1]; s.prepend(i); ks.append(s); });
   $('#note').textContent = p === 'cells' || p === 'spin' ? '大氣厚度已放大' : p === 'season' ? '移動幅度為示意' : '';
 }
 function refresh() { options(); showCard(); }
