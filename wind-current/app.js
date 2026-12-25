@@ -271,12 +271,13 @@ function draw() {
   /* 風帶季移：太陽直射的緯線、兩個地點 */
   if (A.sun > .02) {
     ctx.globalAlpha = A.sun; parallel(sunLat(), '#fff', 7 * k); parallel(sunLat(), '#E0670A', 3.6 * k); ctx.globalAlpha = 1;
-    var sq = P(cam.lon + 50, sunLat()); pill('太陽直射', sq[0], sq[1], '#B84F00', A.sun, '', { size: 19, force: 1 });
+    var sq = P(cam.lon + 50, sunLat()); if (sq[2] > .08) pill('太陽直射', sq[0], sq[1], '#B84F00', A.sun, '', { size: 19, force: 1 });
     PLACES.forEach(function (m) {
-      var q = P(m.at[0], m.at[1]), wet = placeWet(m), wc = wet > 0 ? COLD : wet < 0 ? '#8A5A00' : INK; ctx.globalAlpha = A.sun; ctx.beginPath(); ctx.arc(q[0], q[1], 7 * k, 0, 7); ctx.fillStyle = wc; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.globalAlpha = 1;
-      pill(m.name + (wet > 0 ? '　多雨' : wet < 0 ? '　乾燥' : ''), q[0] + 12 * k, q[1], wc, A.sun, '', { side: 'r', light: 1, force: 1, size: 20 });
+      var q = P(m.at[0], m.at[1]), sa = A.sun * Math.max(0, Math.min(1, (q[2] - .06) / .16)); if (sa < .02) return; /* 轉到背面就不畫，靠近邊緣漸淡 */
+      var wet = placeWet(m), wc = wet > 0 ? COLD : wet < 0 ? '#8A5A00' : INK; ctx.globalAlpha = sa; ctx.beginPath(); ctx.arc(q[0], q[1], 7 * k, 0, 7); ctx.fillStyle = wc; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.globalAlpha = 1;
+      pill(m.name + (wet > 0 ? '　多雨' : wet < 0 ? '　乾燥' : ''), q[0] + 12 * k, q[1], wc, .32 + sa * .68, '', { side: 'r', light: 1, force: 1, size: 20 });
     });
-    [23.5, -23.5].forEach(function (l) { var q = P(cam.lon - 52, l); pill(l > 0 ? '北回歸線' : '南回歸線', q[0], q[1], INK, A.sun, '', { size: 17, light: 1 }); });
+    [23.5, -23.5].forEach(function (l) { var q = P(cam.lon - 52, l); if (q[2] > .08) pill(l > 0 ? '北回歸線' : '南回歸線', q[0], q[1], INK, A.sun, '', { size: 17, light: 1 }); });
   }
   /* 名稱 */
   if (A.wind > .3 && S.page.id !== 'both') Object.keys(BELTS).forEach(function (b) {
@@ -287,9 +288,17 @@ function draw() {
   });
   if (A.one > .3) [40, -40].forEach(function (l) { var q = P(cam.lon + 15, l); pill(l > 0 ? '北風' : '南風', q[0], q[1], PLAIN, A.one, '', { size: 21 }); });
   if (A.press > .03) PRESSURE.forEach(function (p) {
-    var la = moved(p.lat) * D, x, y, top = Math.abs(p.lat) > 80;
-    x = CX + R * Math.cos(la - (top ? 0 : cam.lat * D)) + 10; y = CY - R * Math.sin(la - (top ? 0 : cam.lat * D)) * (top ? 1.0 : 1);
-    if (top) { x = CX + R * .12; y = CY - Math.sign(p.lat) * R * 1.2; }
+    /* 名稱放在這條緯線和地球右側邊緣相交的地方；整圈都在背面就不標 */
+    var la = moved(p.lat) * D, sg = Math.sign(p.lat), x, y;
+    if (Math.abs(p.lat) > 80) {
+      if (sg * cam.lat < -4) return;
+      if (Math.abs(cam.lat) < 25) { x = CX + R * .12; y = CY - sg * R * 1.2; } else { x = CX + 12; y = CY - sg * R * c0; }
+    } else {
+      var cd = -Math.tan(la) * s0 / c0;
+      if (Math.abs(cd) <= 1) { x = CX + R * Math.cos(la) * Math.sqrt(1 - cd * cd) + 10; y = CY - R * Math.sin(la) / c0; }
+      else if (Math.sin(la) * s0 > 0) { x = CX + R * Math.cos(la) + 10; y = CY - R * c0 * Math.sin(la); }
+      else return;
+    }
     pill(p.name, x, y, p.kind === 'H' ? '#8A5A00' : '#2C5078', A.press, '', { side: 'r', light: 1, size: 19 });
   });
   if (A.ocean > .3) {
