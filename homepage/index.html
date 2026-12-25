@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>三角眉毛老妖怪的窩</title>
+<meta name="description" content="精準教導、跳躍學習。地理教材的入口。">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/logo.png">
+<link rel="stylesheet" href="fonts/iansui.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+<header>
+  <a class="brand" href="index.html" aria-label="回到首頁">
+    <img src="img/logo.png" alt="和" width="68" height="68">
+    <span><h1>三角眉毛老妖怪的窩</h1><span class="sub">精準教導、跳躍學習</span></span>
+  </a>
+  <div class="tools">
+    <button class="icon" data-open="all" data-focus="search" aria-label="搜尋教材"><svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
+    <div class="switch" role="group" aria-label="切換風格">
+      <button data-look="map">圖幅</button><button data-look="stage">大舞台</button>
+    </div>
+    <button class="line" id="show">投影模式</button>
+    <button class="dark" data-open="login">登入</button>
+  </div>
+  <button class="icon menu" data-open="menu" aria-label="選單"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</header>
+
+<main>
+  <div class="look map on" id="map">
+    <nav class="side cats" aria-label="教材分類"><div></div></nav>
+    <section class="center" aria-label="目前的教材">
+      <div class="pics"></div>
+      <div class="under"><div class="rows"></div><button class="line all" data-open="all">全部教材</button></div>
+    </section>
+    <aside class="side info" aria-label="教材介紹"><div class="tint"></div></aside>
+  </div>
+  <div class="look stage" id="stage">
+    <div class="pics"></div>
+    <section class="tint block" aria-label="教材介紹"></section>
+    <section class="dock" aria-label="選擇教材">
+      <nav class="cats" aria-label="教材分類"><div></div><button class="line all" data-open="all">全部教材</button></nav>
+      <div class="rows"></div>
+    </section>
+  </div>
+</main>
+
+<footer><button data-open="sources">資料來源與授權</button><button data-open="help">使用說明</button><span></span><button data-open="teacher">教師專區</button></footer>
+</div>
+
+<div class="box" id="all"><section role="dialog" aria-modal="true" aria-labelledby="t-all" class="wide">
+  <div class="top"><h2 id="t-all">全部教材</h2><button class="line" data-close>關閉</button></div>
+  <label class="find"><span class="hide">搜尋教材</span><input id="search" type="search" placeholder="輸入教材名稱或關鍵字" autocomplete="off"></label>
+  <div class="groups"></div><p class="none" hidden>找不到符合的教材，換個關鍵字試試。</p>
+</section></div>
+
+<div class="box" id="menu"><section role="dialog" aria-modal="true" aria-labelledby="t-menu">
+  <div class="top"><h2 id="t-menu">選單</h2><button class="line" data-close>關閉</button></div>
+  <div class="switch" role="group" aria-label="切換風格"><button data-look="map">圖幅</button><button data-look="stage">大舞台</button></div>
+  <button class="soft" data-open="all" data-focus="search">搜尋全部教材</button>
+  <button class="soft" data-open="help">使用說明</button>
+  <button class="dark" data-open="login">登入</button>
+</section></div>
+
+<div class="box" id="login"><section role="dialog" aria-modal="true" aria-labelledby="t-login">
+  <h2 id="t-login">登入功能準備中</h2><p>現在不用登入，就可以使用全部教材。</p>
+  <button class="dark end" data-close>知道了</button>
+</section></div>
+
+<div class="box" id="teacher"><section role="dialog" aria-modal="true" aria-labelledby="t-teacher">
+  <h2 id="t-teacher">教師專區準備中</h2><p>登入功能完成後，老師專用的工具會放在這裡。</p>
+  <button class="dark end" data-close>知道了</button>
+</section></div>
+
+<div class="box" id="help"><section role="dialog" aria-modal="true" aria-labelledby="t-help">
+  <div class="top"><h2 id="t-help">使用說明</h2><button class="line" data-close>關閉</button></div>
+  <p>選一個分類，再選教材，按「開始使用」就會在新分頁打開。</p>
+  <p>「圖幅」適合找教材，「大舞台」適合上課開場。兩種風格可以隨時切換。</p>
+  <p>「投影模式」會把畫面放大。按「離開投影」或鍵盤的 Esc 鍵，就能回到原本的畫面。</p>
+</section></div>
+
+<div class="box" id="sources"><section role="dialog" aria-modal="true" aria-labelledby="t-src">
+  <div class="top"><h2 id="t-src">資料來源與授權</h2><button class="line" data-close>關閉</button></div>
+  <p>本站自製的教材、畫面與「和」字標誌，保留一切權利，請勿擅自轉載。下列資料依各自的授權使用。</p>
+  <ul>
+    <li>板塊地函模擬器：地形為 <a href="https://www.ncei.noaa.gov/products/etopo-global-relief-model" target="_blank" rel="noopener">NOAA ETOPO 2022</a>；板塊邊界為 Bird（2003）、Ahlenius／Nordpil 整理的 <a href="https://github.com/fraxen/tectonicplates" target="_blank" rel="noopener">PB2002</a>（<a href="https://opendatacommons.org/licenses/by/1-0/" target="_blank" rel="noopener">ODC-By 1.0</a>），本站依教學需要修正</li>
+    <li>全球空間錨點：<a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>（公共領域）</li>
+    <li>紙上府城東：地圖資料 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 貢獻者</a>（ODbL）</li>
+    <li>字型：芫荽 Iansui（<a href="fonts/OFL.txt" target="_blank" rel="noopener">SIL Open Font License 1.1</a>）</li>
+  </ul>
+  <p>各教材的詳細來源，請看該教材裡的說明。</p>
+</section></div>
+
+<noscript><p style="padding:24px;font-size:22px">請開啟瀏覽器的 JavaScript，才能使用這個網站。</p></noscript>
+<script src="tools.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
