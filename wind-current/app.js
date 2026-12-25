@@ -3,7 +3,7 @@
 var $ = function (s) { return document.querySelector(s); };
 var D = Math.PI / 180, WARM = '#D03A26', COLD = '#1B5FC1', INK = '#1B2A33', PLAIN = '#41606E';
 var app = $('#app'), box = $('#globe'), glc = $('#earth'), oc = $('#over'), card = $('#card');
-var ctx = oc.getContext('2d');
+var ctx = oc.getContext('2d', { willReadFrequently: true });
 var byId = {}; CURRENTS.forEach(function (c) { byId[c.id] = c; });
 
 /* ---------- 狀態 ---------- */
@@ -97,50 +97,82 @@ function proj(q) {
 }
 function P(lon, lat) { return proj([lon * D, Math.sin(lat * D), Math.cos(lat * D)]); }
 
-/* ---------- 地球（WebGL） ---------- */
-var gl = glc.getContext('webgl2', { antialias: false, alpha: true, premultipliedAlpha: true }), U = {}, ready = false;
-function initGL() {
-  var vs = '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
-  var fs = '#version 300 es\nprecision highp float;uniform vec2 c;uniform float r,press,sh;uniform vec4 cam;uniform sampler2D m;out vec4 o;' +
-    'float band(float l,float a,float w){return 1.-smoothstep(w*.55,w,abs(l-a));}' +
-    'void main(){vec2 p=(gl_FragCoord.xy-c)/r;float d=length(p),px=1./r;' +
-    'float halo=smoothstep(1.09,1.,d)*.75;vec3 col=vec3(1.);float al=halo;' +
-    'if(d<1.+px){vec2 q=d>.9995?p*(.9995/d):p;float z=sqrt(1.-dot(q,q));' +
-    'float sl=q.y*cam.y+z*cam.x;float x=q.x,w=z*cam.y-q.y*cam.x;float lat=asin(clamp(sl,-1.,1.));float lon=atan(x,w)+cam.z;' +
-    'float u=lon/6.2831853+.5;vec2 t=vec2(fract(u),.5-lat/3.14159265);vec2 t2=vec2(fract(u+.5)-.5,t.y);' +
-    'vec2 dx=dFdx(t),dy=dFdy(t),ex=dFdx(t2),ey=dFdy(t2);if(abs(dx.x)>abs(ex.x))dx.x=ex.x;if(abs(dy.x)>abs(ey.x))dy.x=ey.x;' +
-    'vec3 k=textureGrad(m,t,dx,dy).rgb;' +
-    'float ld=lat*57.29578;float L=ld-sh*min(1.,(90.-abs(ld))/30.),B=abs(L);float hi=max(band(B,30.,6.),smoothstep(77.,82.,B)),lo=max(band(L,0.,6.),band(B,60.,5.));' +
-    'k=mix(k,vec3(.98,.72,.20),hi*press*.62);k=mix(k,vec3(.47,.62,.80),lo*press*.62);' +
-    'k*=mix(.80,1.,smoothstep(0.,.55,z));' +
-    'float e=smoothstep(1.+px*.7,1.-px*.7,d);col=mix(col,k,e);al=max(al,e);}' +
-    'o=vec4(col*al,al);}';
-  function sh(t, s) { var x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(x)); return x; }
-  var g = gl.createProgram(); gl.attachShader(g, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(g, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(g); gl.useProgram(g);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  var a = gl.getAttribLocation(g, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-  ['c', 'r', 'press', 'sh', 'cam'].forEach(function (n) { U[n] = gl.getUniformLocation(g, n); });
+/* ---------- 地球：逐點計算，不使用顯示卡的 3D 功能，顯示卡不穩的電腦也能用 ---------- */
+var gx = glc.getContext('2d', { willReadFrequently: true }), ready = false, maps = [];
+var pic = document.createElement('canvas'), px = pic.getContext('2d', { willReadFrequently: true });
+var geo = { key: '' }, REST = 700000, MOVE = 230000, moving = 0;
+function level(im, w) {
+  var c = document.createElement('canvas'); c.width = w; c.height = w / 2;
+  var x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, w, w / 2);
+  return { w: w, h: w / 2, d: new Uint32Array(x.getImageData(0, 0, w, w / 2).data.buffer) };
+}
+(function () {
   var im = new Image();
   im.onload = function () {
-    var e = gl.getExtension('EXT_texture_filter_anisotropic');
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    if (e) gl.texParameterf(gl.TEXTURE_2D, e.TEXTURE_MAX_ANISOTROPY_EXT, 8);
-    ready = dirty = true;
+    maps = [level(im, 1024), level(im, 2048)]; if (im.naturalWidth >= 4096) maps.push(level(im, 4096));
+    window.MAP_SRC = ''; ready = dirty = true;
   };
   im.src = window.MAP_SRC;
+})();
+/* 每個點對應的緯度、相對經度和明暗。鏡頭只轉經度時不必重算 */
+function geometry(q) {
+  var x0 = Math.max(0, Math.floor((CX - R) * q) - 1), y0 = Math.max(0, Math.floor((CY - R) * q) - 1);
+  var x1 = Math.min(Math.ceil(W * q), Math.ceil((CX + R) * q) + 1), y1 = Math.min(Math.ceil(H * q), Math.ceil((CY + R) * q) + 1);
+  var w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0), n = w * h, r = R * q;
+  if (!geo.u || geo.u.length < n) { geo.u = new Float32Array(n); geo.v = new Float32Array(n); geo.s = new Uint8Array(n); geo.a = new Uint8Array(n); }
+  var u = geo.u, v = geo.v, s = geo.s, a = geo.a, i = 0;
+  for (var y = 0; y < h; y++) {
+    var qy = (CY * q - (y + y0 + .5)) / r;
+    for (var x = 0; x < w; x++, i++) {
+      var X = (x + x0 + .5 - CX * q) / r, Y = qy, d2 = X * X + Y * Y;
+      if (d2 > 1.02) { a[i] = 0; continue; }
+      var d = Math.sqrt(d2), al = (1 - d) * r + .5; if (al <= 0) { a[i] = 0; continue; }
+      a[i] = al >= 1 ? 255 : al * 255;
+      if (d > .9995) { X *= .9995 / d; Y *= .9995 / d; d2 = .99900025; }
+      var z = Math.sqrt(1 - d2), sl = Y * c0 + z * s0;
+      u[i] = Math.atan2(X, z * c0 - Y * s0) / 6.283185307 + 2.5;
+      v[i] = .5 - Math.asin(sl > 1 ? 1 : sl < -1 ? -1 : sl) / Math.PI;
+      var t = Math.min(1, z / .55); s[i] = 204 + 51 * t * t * (3 - 2 * t);
+    }
+  }
+  if (pic.width !== w || pic.height !== h) { pic.width = w; pic.height = h; geo.img = px.createImageData(w, h); geo.out = new Uint32Array(geo.img.data.buffer); }
+  geo.x = x0; geo.y = y0; geo.n = n; geo.q = q;
 }
-if (gl) {
-  initGL();
-  glc.addEventListener('webglcontextlost', function (e) { e.preventDefault(); ready = false; });
-  glc.addEventListener('webglcontextrestored', initGL);
-} else $('#note').textContent = '這個瀏覽器無法顯示立體地球，請改用新版 Chrome。';
-function drawEarth() {
-  gl.viewport(0, 0, glc.width, glc.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-  gl.uniform2f(U.c, CX * dpr, glc.height - CY * dpr); gl.uniform1f(U.r, R * dpr); gl.uniform1f(U.press, A.press); gl.uniform1f(U.sh, SEASON_SHIFT);
-  gl.uniform4f(U.cam, s0, c0, l0, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+var LUT = new Int32Array(1025 * 4);
+function bands() {
+  function st(a, b, x) { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+  function band(l, c, w) { return 1 - st(w * .55, w, Math.abs(l - c)); }
+  for (var i = 0; i <= 1024; i++) {
+    var la = 90 - i / 1024 * 180, L = la - SEASON_SHIFT * Math.min(1, (90 - Math.abs(la)) / 30), B = Math.abs(L);
+    var hi = Math.max(band(B, 30, 6), st(77, 82, B)) * A.press * .62, lo = Math.max(band(L, 0, 6), band(B, 60, 5)) * A.press * .62, top = hi >= lo, k = i * 4;
+    LUT[k] = 256 * Math.max(hi, lo); LUT[k + 1] = top ? 250 : 120; LUT[k + 2] = top ? 184 : 158; LUT[k + 3] = top ? 51 : 204;
+  }
+}
+function drawEarth(fast) {
+  var area = Math.min(W, 2 * R) * Math.min(H, 2 * R), q = Math.min(dpr, Math.sqrt((fast ? MOVE : REST) / area));
+  var key = [q, R, CX, CY, W, H, cam.lat].join(); if (key !== geo.key) { geometry(q); geo.key = key; }
+  bands();
+  var need = 2 * Math.PI * R * q, m = maps[0]; for (var g = 1; g < maps.length; g++) if (need > maps[g].w * .62) m = maps[g];
+  var D4 = m.d, tw = m.w, mk = tw - 1, th = m.h - 1, off = (((cam.lon / 360) % 1) + 1) % 1, u = geo.u, v = geo.v, s = geo.s, a = geo.a, out = geo.out;
+  for (var i = 0, n = geo.n; i < n; i++) {
+    var al = a[i]; if (!al) { out[i] = 0; continue; }
+    var fx = (u[i] + off) * tw - .5, fy = v[i] * m.h - .5; if (fy < 0) fy = 0;
+    var xi = fx | 0, yi = fy | 0, wx = (fx - xi) * 256 | 0, wy = (fy - yi) * 256 | 0;
+    var r0 = yi * tw, r1 = (yi < th ? yi + 1 : th) * tw, xa = xi & mk, xb = (xi + 1) & mk;
+    var A1 = D4[r0 + xa], B1 = D4[r0 + xb], C1 = D4[r1 + xa], E1 = D4[r1 + xb];
+    var w3 = wx * wy >> 8, w1 = wx - w3, w2 = wy - w3, w0 = 256 - wx - wy + w3;
+    var r = (A1 & 255) * w0 + (B1 & 255) * w1 + (C1 & 255) * w2 + (E1 & 255) * w3 >> 8;
+    var gg = (A1 >> 8 & 255) * w0 + (B1 >> 8 & 255) * w1 + (C1 >> 8 & 255) * w2 + (E1 >> 8 & 255) * w3 >> 8;
+    var b = (A1 >> 16 & 255) * w0 + (B1 >> 16 & 255) * w1 + (C1 >> 16 & 255) * w2 + (E1 >> 16 & 255) * w3 >> 8;
+    var k = (v[i] * 1024 | 0) * 4, f = LUT[k];
+    if (f) { r += (LUT[k + 1] - r) * f >> 8; gg += (LUT[k + 2] - gg) * f >> 8; b += (LUT[k + 3] - b) * f >> 8; }
+    f = s[i] + 1; out[i] = al << 24 | (b * f >> 8) << 16 | (gg * f >> 8) << 8 | r * f >> 8;
+  }
+  px.putImageData(geo.img, 0, 0);
+  gx.setTransform(1, 0, 0, 1, 0, 0); gx.clearRect(0, 0, glc.width, glc.height); gx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  var h = gx.createRadialGradient(CX, CY, R * .99, CX, CY, R * 1.09); h.addColorStop(0, 'rgba(255,255,255,.75)'); h.addColorStop(.5, 'rgba(255,255,255,.36)'); h.addColorStop(1, 'rgba(255,255,255,0)');
+  gx.fillStyle = h; gx.beginPath(); gx.arc(CX, CY, R * 1.09, 0, 7); gx.fill();
+  gx.imageSmoothingQuality = 'high'; gx.drawImage(pic, geo.x / q, geo.y / q, pic.width / q, pic.height / q);
 }
 
 /* ---------- 線條、箭頭、名稱 ---------- */
@@ -271,7 +303,7 @@ function draw() {
 }
 
 /* ---------- 動畫迴圈 ---------- */
-var last = 0;
+var booted = false, last = 0, lastTilt = '', wasFast = false, slow = 0;
 function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
 function fly(v, ms) {
   var d = ((v[0] - cam.lon) % 360 + 540) % 360 - 180;
@@ -279,7 +311,8 @@ function fly(v, ms) {
 }
 function frame(now) {
   requestAnimationFrame(frame);
-  var dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+  if (now - last < 30) return; /* 每秒約 30 格，動作慢，已經夠順，也比較省電 */
+  var dt = Math.min(.08, (now - last) / 1000 || 0); last = now;
   if (!paused) clock += dt;
   if (tween) {
     tween.t += dt * 1000 / tween.ms; var e = ease(Math.min(1, tween.t));
@@ -296,12 +329,20 @@ function frame(now) {
   var g = goal(), p = A.press; Object.keys(A).forEach(function (k) { near(A, k, g[k], dt); }); if (p !== A.press) dirty = true;
   Object.keys(BELTS).concat(Object.keys(byId)).forEach(function (k) { near(fade, k, want(k), dt); });
   Object.keys(CELLS).forEach(function (k) { near(fade, 'cell' + k, S.page.id === 'cells' && S.cell && S.cell !== k ? .16 : 1, dt); });
-  setCam(); if (dirty && ready) { drawEarth(); dirty = false; }
+  setCam();
+  /* 轉動鏡頭時先畫快一點，停下來再補成清楚的畫面 */
+  var tilt = [R, cam.lat, W, H].join(); if (tilt !== lastTilt) { lastTilt = tilt; moving = now; dirty = true; }
+  var fast = now - moving < 160; if (!fast && wasFast) dirty = true;
+  if (dirty && ready) {
+    var t0 = performance.now(); drawEarth(fast); dirty = false; wasFast = fast; t0 = performance.now() - t0;
+    if (t0 > 26 && ++slow > 12) { slow = 0; REST = Math.max(160000, REST * .75); MOVE = Math.max(90000, MOVE * .75); }
+  }
   draw();
 }
 function size() {
-  var z = box.getBoundingClientRect(); W = box.clientWidth; H = box.clientHeight; dpr = Math.min(2.5, (window.devicePixelRatio || 1) * (z.width / W || 1));
+  var z = box.getBoundingClientRect(); W = box.clientWidth; H = box.clientHeight; dpr = Math.min(1.75, (window.devicePixelRatio || 1) * (z.width / W || 1));
   CX = W / 2; CY = H / 2 - (innerWidth <= 860 ? 24 : 0); [glc, oc].forEach(function (c) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }); dirty = true;
+  if (booted) { setCam(); moving = performance.now(); if (ready) { drawEarth(true); wasFast = true; } draw(); } /* 立刻重畫，改變大小時才不會閃白 */
 }
 new ResizeObserver(size).observe(box); size();
 
@@ -372,7 +413,7 @@ function options() {
   var e = btn('結束投影', false, project); e.className = 'end'; o.append(e);
   var ks = $('#keys'); ks.textContent = '';
   if (A && (S.scene || p === 'ocean' || p === 'both')) [[WARM, '暖流'], [COLD, '寒流']].forEach(function (k) { var s = el('span', '', k[1]), i = el('i'); i.style.background = k[0]; s.prepend(i); ks.append(s); });
-  if (gl) $('#note').textContent = p === 'cells' || p === 'spin' ? '大氣厚度已放大' : p === 'season' ? '移動幅度為示意' : '';
+  $('#note').textContent = p === 'cells' || p === 'spin' ? '大氣厚度已放大' : p === 'season' ? '移動幅度為示意' : '';
 }
 function refresh() { options(); showCard(); }
 function act(a) {
@@ -445,5 +486,5 @@ window.addEventListener('hashchange', function () { var h = location.hash.slice(
 
 setPause(paused); go(location.hash.slice(1), true);
 if (document.fonts && document.fonts.load) document.fonts.load('20px Iansui', '黑潮');
-requestAnimationFrame(frame);
+booted = true; requestAnimationFrame(frame);
 })();
