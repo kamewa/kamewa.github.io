@@ -55,6 +55,9 @@ var TOOLS = [
     desc: '輸入氣溫和雨量，畫出城市的氣候圖。', link: '../geo-course/tools/climate/index.html',
     lesson: { name: '天氣與氣候', link: COURSE + '#/l/weather-climate/taiwan' },
     img: 'img/climate.webp', stage: { x: '37%', y: '6px', w: '55%', h: '436px', bg: '#E2F1FA' } },
+  { id: 'wind-current', cat: 'climate', name: '風帶與洋流模擬器', q: '黑潮要\n流去哪裡？',
+    desc: '轉動地球，看風帶、季移和洋流怎麼走。', link: '../wind-current/index.html',
+    img: 'img/wind.webp', stage: { img: 'img/wind-wide.webp', x: '36%', y: '0px', w: '64%', h: '450px', bg: '#E4F2FA' } },
 
   { id: 'geo-explore', cat: 'game', name: '星願群島 探險模式', q: '今天要登上\n哪座島？',
     desc: '走進十一張地圖，調查地形，回答怪物的問題。', link: '../geo-explore/index.html',
