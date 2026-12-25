@@ -3503,21 +3503,29 @@ const CAMP = (function () {
     tent.tri(FM, FR, FA, C.canvas2, ctr);
     tent.tri([0, 0, tz + d - 0.05], [-w * 0.92, 0, tz + d - 0.05], [0, h - 0.1, tz + d - 0.05], C.inside, ctr);
     tent.tri([0, h, tz + d], [-w * 0.55, 0, tz + d + 0.9], [-w * 0.95, 0, tz + d + 0.2], C.canvas2, [-w * 0.3, h * 0.2, tz + d - 2]);
-    // 補丁
-    { const k = tent.mark(); tent.box(-0.6, -0.5, -0.04, 0.6, 0.5, 0.06, C.patch); tent.xform(k, R3.mul(R3.z(Math.atan2(h, w)), R3.y(Math.PI / 2)), [-w * 0.52, h * 0.5 + 0.06, tz - 0.8]); }
+    // 補丁：貼在左側斜面上的一塊方形補布（跟著斜面傾斜，稍微浮出帆布）
+    {
+      const nl = Math.hypot(h, w), nx = -h / nl * 0.035, ny = w / nl * 0.035;
+      const P = (s, z) => [-w + w * s + nx, h * s + ny, z];
+      const q = [P(0.32, tz - 1.7), P(0.62, tz - 1.7), P(0.62, tz - 0.5), P(0.32, tz - 0.5)], pc = [0, h * 0.2, tz - 1.1];
+      tent.tri(q[0], q[1], q[2], C.patch, pc); tent.tri(q[0], q[2], q[3], C.patch, pc);
+    }
     // 屋脊木桿、前後木柱
     log(base, [0, h + 0.05, tz], d * 2 + 0.8, 0.1, Math.PI / 2, C.wood);
-    { const k = base.mark(); base.cone(0.08, 0.08, 0, h + 0.4, 6, C.wood); base.xform(k, R3.y(0), [0, 0, tz + d + 0.05]); }
-    // 木樁與繩子（繩子用細長的木色長條）
-    for (const s of [-1, 1]) {
-      const sx = s * (w + 1.4), sz = tz + d + 0.9;
-      const k = base.mark(); base.cone(0.1, 0.06, -0.1, 0.55, 5, C.wood); base.xform(k, R3.y(0), [sx, 0, sz]);
-      const a = [s * w * 0.55, h * 0.55, tz + d], b = [sx, 0.45, sz], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, mz = (a[2] + b[2]) / 2;
-      const L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
-      const k2 = base.mark(); base.box(-0.03, -L / 2, -0.03, 0.03, L / 2, 0.03, C.iron);
-      const ay = Math.atan2(b[0] - a[0], b[2] - a[2]), ax = Math.atan2(Math.hypot(b[0] - a[0], b[2] - a[2]), a[1] - b[1]);
-      base.xform(k2, R3.mul(R3.y(ay), R3.x(ax)), [mx, my, mz]);
-    }
+    for (const zz of [tz + d + 0.05, tz - d - 0.05]) { const k = base.mark(); base.cone(0.08, 0.08, 0, h + 0.4, 6, C.wood); base.xform(k, R3.y(0), [0, 0, zz]); }
+    // 木樁與拉繩：前後各一條從木柱頂端拉到地上，兩側各兩條從斜面拉向外側（繩子是細的四方條）
+    const rope = (a, b) => {
+      const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz), D = [dx / L, dy / L, dz / L];
+      let u = [D[1] * 0 - D[2] * 1, D[2] * 0 - D[0] * 0, D[0] * 1 - D[1] * 0]; const ul = Math.hypot(u[0], u[1], u[2]) || 1; u = u.map(v => v / ul * 0.03);
+      const v = [D[1] * u[2] - D[2] * u[1], D[2] * u[0] - D[0] * u[2], D[0] * u[1] - D[1] * u[0]];
+      const off = (p, su, sv) => [p[0] + u[0] * su + v[0] * sv, p[1] + u[1] * su + v[1] * sv, p[2] + u[2] * su + v[2] * sv];
+      const cs = [[1, 1], [-1, 1], [-1, -1], [1, -1]], mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+      for (let i = 0; i < 4; i++) { const [s1, t1] = cs[i], [s2, t2] = cs[(i + 1) % 4];
+        base.tri(off(a, s1, t1), off(b, s1, t1), off(b, s2, t2), C.board, mid); base.tri(off(a, s1, t1), off(b, s2, t2), off(a, s2, t2), C.board, mid); }
+    };
+    const stake = (x, z) => { const k = base.mark(); base.cone(0.1, 0.06, -0.1, 0.55, 5, C.wood); base.xform(k, R3.y(0), [x, 0, z]); };
+    for (const s of [1, -1]) { const zp = s > 0 ? tz + d + 0.05 : tz - d - 0.05, zs = zp + s * 1.9; stake(0, zs); rope([0, h + 0.3, zp], [0, 0.45, zs]); }
+    for (const s of [-1, 1]) for (const zz of [tz - d * 0.55, tz + d * 0.55]) { const sx = s * (w + 1.5); stake(sx, zz); rope([s * w * 0.42, h * 0.58 + 0.03, zz], [sx, 0.45, zz]); }
     /* 簡陋寶箱（木板箱、兩條鐵箍、黃銅鎖、蓋子微翹） */
     {
       const [cx, cz] = CHEST, k = base.mark();
