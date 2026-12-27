@@ -425,6 +425,24 @@
         <div class="quiz-explain"><b class="quiz-result"></b> ${md(q.explain || '')}</div>
       </div>`;
 
+  // 「✏️ 小試身手」：每個小單元（6-1、6-2…）最後，連到「智慧試煉」的單元評量；網址在 site-data.js 的 trial
+  function trialBtn(l, cid, sec, si) {
+    const T = SITE.trial;
+    if (!T?.url || !/^(\d+-\d+|[一二三四五六])$/.test(sec.code || '')) return '';
+    const name = `${esc(sec.code)} ${esc(sec.title)}・${L('小試身手', 'Try It')}`;
+    if (T.locked !== false) return `<div class="toy-card quiz-go-card trial-card is-locked" style="margin-top:18px">
+        <div class="quiz-go-text"><b>✏️ ${name}</b>
+          <span>${L('老師正在準備題目，完成後會在這裡開放。', 'Your teacher is preparing the questions. They will open here soon.')}</span></div>
+        <div class="quiz-go-btns"><span class="toy-btn quiz-lock" aria-disabled="true">${L('🔒 尚未開放', '🔒 Not open yet')}</span></div>
+      </div>`;
+    const back = `${location.origin}${location.pathname}#/l/${l.id}/${cid}/s${si}`;
+    const href = `${T.url}?${new URLSearchParams({ lesson: l.id, unit: sec.code, name: sec.title, return: back })}`;
+    return `<div class="toy-card quiz-go-card trial-card" style="margin-top:18px">
+        <div class="quiz-go-text"><b>${L('✏️ 學完這個小單元了嗎？', '✏️ Finished this part?')}</b>
+          <span>${L('做幾題確認自己學會了，完成後可以回到這裡。', 'Try a few questions, then come back here.')}</span></div>
+        <div class="quiz-go-btns"><a class="toy-btn c-purple" href="${esc(href)}">${name}</a></div>
+      </div>`;
+  }
   // 「🏝️ 去闖關」：連到星願群島的島嶼頁（同一個分頁）；對照表在 site-data.js 的 quiz
   function quizBtns(lid) {
     const Q = SITE.quiz;
@@ -525,6 +543,7 @@
         ${sec.think?.length ? `<div class="think-list">${sec.think.map(thinkCard).join('')}</div>` : ''}
         ${sec.quiz?.length ? `<div class="quiz-list">${sec.quiz.map((q, qi) => quizCard(q, si + '-' + qi)).join('')}</div>` : ''}
         ${sec.can ? `<div class="can-do">🙋 ${md(sec.can)}</div>` : ''}
+        ${trialBtn(l, cid, sec, si)}
       </section>`).join('')}
 
       ${d.concepts?.length ? `<section class="section"><div class="section-head"><span class="section-icon">💡</span><h2>${L('重點概念', 'Key Ideas')}</h2><span class="toy-pill c-yellow">${L(`${d.concepts.length} 個觀念`, `${d.concepts.length} ideas`)}</span></div>
