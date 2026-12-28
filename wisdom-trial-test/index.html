@@ -303,6 +303,7 @@ function sweep(keepId=""){
     }
   }catch{}
 }
+const dropGuest=()=>{try{Object.keys(sessionStorage).filter(k=>k.startsWith(NS+'guest.')).forEach(k=>sessionStorage.removeItem(k))}catch{}};
 function reloadState(){session=null;result=null;records=sortRecords(readRecords());records.filter(r=>r.growthPending).forEach(applyGrowth)}
 async function onCredential(res){
   if(cloud.logging||session&&page==="quiz")return;cloud.logging=true;cloud.note="登入中…";cloud.bad=false;chip();
@@ -310,13 +311,13 @@ async function onCredential(res){
     const o=await api({action:"login",credential:res.credential});
     cloud.user=o.student;cloud.token=o.session;cloud.expired=false;cloud.note="";
     try{sessionStorage.setItem(AUTH_KEY,JSON.stringify({user:o.student,token:o.session}))}catch{}
-    sweep(o.student.id);reloadState();applyProfile(o);restore();msg="";if(["result","quiz"].includes(page)&&!result)page="home";
+    dropGuest();sweep(o.student.id);reloadState();applyProfile(o);restore();msg="";if(["result","quiz"].includes(page)&&!result)page="home";
   }catch(e){cloud.bad=true;cloud.note=e.message}
   finally{cloud.logging=false}
   render();flush();
 }
 function logout(){
-  const go=()=>{try{sessionStorage.removeItem(AUTH_KEY)}catch{}if(window.google?.accounts)google.accounts.id.disableAutoSelect();cloud.user=null;cloud.token="";cloud.note="";cloud.bad=cloud.expired=false;sweep();reloadState();page="home";msg="已登出。";render()};
+  const go=()=>{try{sessionStorage.removeItem(AUTH_KEY)}catch{}if(window.google?.accounts)google.accounts.id.disableAutoSelect();cloud.user=null;cloud.token="";cloud.note="";cloud.bad=cloud.expired=false;dropGuest();sweep();reloadState();page="home";msg="已登出。";render()};
   const n=pending().length;
   if(session)ask("還有試卷沒交，要登出嗎？","試卷會留在這台電腦，時間仍會繼續計算。","登出",go);
   else if(n)ask("還有 "+n+" 份成績沒上傳","登出後會留在這台電腦，要用同一台電腦再登入才能上傳。建議先連上網路，等它上傳完成。","仍要登出",go);
