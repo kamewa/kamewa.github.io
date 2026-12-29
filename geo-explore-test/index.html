@@ -310,12 +310,131 @@ body.touch #wxclock{width:64px}body.touch #wxclock svg{width:64px;height:64px}
 #torwarn.watch .ico{background:#F2C84E;border-color:#B48C2E}#torwarn.warn .ico{background:#E8705E;border-color:#A84A3E}
 #torwarn.warn .st{background:#FBE3DC;border-color:#D68A7A;color:#8E3A2E}
 @media (max-width:560px){#mapcard .maps{grid-template-columns:1fr;grid-auto-flow:row;grid-template-rows:none}}
+
+/* ===== 觸控版面（手機、平板） ===== */
+#fight{width:min(780px,calc(100vw - 20px));max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);padding:0;gap:0;overflow:hidden;background:#fffdf7;box-shadow:0 0 0 100vmax rgba(74,60,79,.34),3px 4px 0 rgba(74,60,79,.35)}
+#fight.hasimg{width:min(1080px,calc(100vw - 20px))}
+#fight .fh{flex:none;flex-wrap:wrap;gap:6px 12px;padding:11px 18px;background:#f3e9d8;border-bottom:1.5px solid var(--ink)}
+#fight .who{letter-spacing:1px;color:#fff;background:#4f8a3a;border-radius:7px 5px 8px 5px;padding:2px 9px}#fight.boss .who{background:#c8473c}
+#fight .prog{font-size:15px}
+#fight #f-run{margin-left:auto;min-height:38px;background:#fffdf7}#fight .prog:not(:empty)+#f-run{margin-left:0}
+#fight .fb{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px 20px 18px;gap:14px 22px;grid-template-columns:minmax(0,1fr)}
+#fight.hasimg .fb{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}
+#fight .ql,#fight .qr{display:flex;flex-direction:column;gap:12px;min-width:0}
+#fight .stem{margin:0;font-size:19px;line-height:1.7}
+#fight .fig{aspect-ratio:auto;min-height:120px;cursor:zoom-in}#fight .fig img{height:auto;max-height:52vh}
+#fight .opts{gap:9px}#fight .opts button{font-size:17px;padding:10px 14px;min-height:50px;align-items:center;border-color:#a99bab}
+#fight .opts button b{width:28px;height:28px;line-height:28px;font-size:15px}
+#fight .ex{border:0;padding:0}#fight .res{padding:9px 14px;border-radius:10px 8px 11px 7px;background:#fbe4e0;line-height:1.5}#fight .res.ok{background:#dff0e6}
+#fight .exp{font-size:16px}
+#fight .ft{display:none;flex:none;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;border-top:1.4px dashed var(--line)}#fight.done .ft{display:flex}
+#figzoom{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;background:rgba(40,32,44,.86);color:#fff;font:400 14px var(--sans);cursor:zoom-out}#figzoom.show{display:flex}
+#figzoom img{flex:1;min-height:0;width:100%;object-fit:contain;background:#fff;border-radius:8px}
+
+body:has(#fight.show) #touch,body:has(#char.open) #touch,body:has(#npctalk.show) #touch,body:has(#mapcard.show) #touch,body:has(#signcard.show) #touch,body:has(#linkcard.show) #touch,body:has(#codepop.open) #touch,body:has(#acct.show) #touch,body.touch:has(.pop.open) #touch{visibility:hidden}
+#t-help,#t-full{display:none}body.touch #t-help,body.touch.canfull #t-full{display:block}
+body.touch .pop-btn{top:10px;bottom:auto;min-width:0;height:44px;padding:0 15px;font-size:17px;letter-spacing:2px;z-index:4}
+body.touch #b-func{top:10px;right:10px}body.touch #b-char{top:10px;right:88px;left:auto}
+body.touch #where{top:10px}
+body.touch #minimap{top:62px;right:10px;padding:6px}
+body.touch .pop{z-index:9;background:#fbf6ec;overflow:auto;overscroll-behavior:contain}
+body.touch #tools{top:62px;bottom:auto;right:10px;max-height:calc(100dvh - 72px)}
+body.touch #tools .grid{gap:8px}body.touch #tools .grid button{min-height:42px;padding:6px 13px}
+body.touch .pop h4 button{min-height:36px;padding:4px 10px}
+body.touch #help.open{display:block;left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(760px,calc(100vw - 20px));max-height:calc(100dvh - 20px);font-size:15px}
+body.touch #swimbtns{right:18px;bottom:22px;z-index:3}body.touch #swimbtns small{display:none}
+body.touch:has(#swimbtns[style*="flex"]) #t-jump{display:none}
+
+/* 手機：短邊 560 以下 */
+body.phone #brand{top:10px;left:10px;gap:8px;padding:6px 11px 6px 8px}body.phone #brand img.seal{width:36px;height:36px}
+body.phone #brand h1{font-size:18px;letter-spacing:1px}body.phone #brand small{display:none}
+body.phone #rank{margin-top:2px;gap:4px}body.phone #rank span{font-size:12.5px}body.phone #b-acct{margin-top:4px;padding:3px 9px;font-size:12.5px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.phone #where{padding:6px 13px}body.phone #where b{font-size:16px;letter-spacing:1px}
+body.phone .pop-btn{height:42px;padding:0 12px;font-size:16px;letter-spacing:1px}body.phone #b-char{right:74px}
+body.phone #minimap{top:58px}body.phone #minimap canvas{width:min(118px,27vh);height:min(118px,27vh)}body.phone #minimap .lg{display:none}
+body.phone #tools{top:58px;max-height:calc(100dvh - 66px)}
+body.phone #joy{left:18px;bottom:16px;width:124px;height:124px}body.phone #knob{width:52px;height:52px;margin:-26px 0 0 -26px}
+body.phone #t-jump,body.phone #t-dash{width:74px;height:74px;font-size:17px}body.phone #t-jump{right:16px;bottom:84px}body.phone #t-dash{right:98px;bottom:18px}
+body.phone #swimbtns{right:14px;bottom:16px;gap:8px}body.phone #swimbtns button{height:60px;width:76px}
+body.phone #stamina{bottom:12px;gap:3px}body.phone #stamina .bar{width:clamp(80px,18vw,170px);height:12px}body.phone #stamina span{font-size:13px}
+body.phone #wxclock,body.phone #wxclock svg{width:52px}body.phone #wxclock svg{height:52px}body.phone #wxclock .lab{font-size:12px;padding:1px 7px}
+body.phone #torwarn .board,body.phone #sharkwarn .board{font-size:13px;padding:2px 8px}body.phone #torwarn .st,body.phone #sharkwarn .st{font-size:12.5px;padding:2px 8px}
+body.phone #wxcard{left:10px!important;top:10px!important;max-height:calc(100dvh - 20px);overflow:auto;background:#fbf6ec}
+body.phone #npctalk{bottom:10px;max-height:calc(100dvh - 20px);padding:12px 16px}
+body.phone #card{bottom:10px;max-height:calc(100dvh - 20px);overflow:auto;background:#fbf6ec}
+body.phone #signcard,body.phone #linkcard,body.phone #codepop,body.phone #acct{max-height:calc(100dvh - 16px);overflow:auto;background:#fbf6ec}
+body.phone #signcard{width:min(620px,94vw);padding:12px 18px}body.phone #signcard ul{margin:2px 0 6px}
+body.phone #mapcard{padding:12px 14px;width:min(720px,96vw);max-height:calc(100dvh - 16px)}body.phone #mapcard p{display:none}
+body.phone #bursts{top:58px}
+/* 角色視窗：不縮小，內容自己捲動 */
+body.phone #char{width:calc(100vw - 16px);height:calc(100dvh - 16px);padding:10px 12px;gap:8px;background:#fbf6ec}
+body.phone #char .hd{gap:8px}body.phone #char .hd b{display:none}body.phone #char .tabs{gap:5px}body.phone #char button{padding:7px 12px}
+body.phone #char .body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+body.phone #char .stats{gap:6px}body.phone #char .stats div{padding:3px 10px}body.phone #char .stats b{font-size:18px}
+body.phone #char .itg,body.phone #char .itg:has(.col),body.phone #char .looks{min-height:0;max-height:none;overflow:visible}
+body.phone #char .tc b{font-size:14px}
+
+@media (orientation:landscape){
+  body.phone #fight,body.phone #fight.hasimg{width:calc(100vw - 16px);max-height:none;height:calc(100dvh - 12px)}
+  body.phone #fight .fh{padding:5px 12px;flex-wrap:nowrap;gap:9px}body.phone #fight h3{font-size:18px;letter-spacing:1px;white-space:nowrap}body.phone #fight .chips{font-size:12px;white-space:nowrap;min-width:0;overflow:hidden}body.phone #fight .prog{font-size:13px;white-space:nowrap}
+  body.phone #fight .fb,body.phone #fight.hasimg .fb{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:stretch;overflow:hidden;padding:0;gap:0}
+  body.phone #fight .ql,body.phone #fight .qr{overflow:auto;overscroll-behavior:contain;padding:10px 14px}body.phone #fight .ql{border-right:1.4px dashed var(--line)}
+  body.phone #fight .ql>*,body.phone #fight .qr>*{flex:none}
+  body.phone #fight .stem{font-size:17px;line-height:1.6}body.phone #fight .fig img{max-height:none}
+  body.phone #fight .opts{gap:7px}body.phone #fight .opts button{font-size:16px;line-height:1.4;padding:6px 11px;min-height:46px}
+  body.phone #fight.done .opts button.dim{display:none}
+  body.phone #fight .ft{position:absolute;top:0;right:0;padding:5px 12px;border:0}body.phone #fight .ft .src{display:none}body.phone #fight #f-ok{min-height:38px;min-width:96px;font-size:16px}
+  body.phone #fight.done .prog{margin-right:112px}
+  body.phone #tools .grid{grid-template-columns:repeat(3,auto)}
+}
+@media (orientation:portrait){
+  body.phone #where{top:auto;bottom:216px;left:50%}
+  body.phone #stamina{left:10px;right:10px;bottom:10px;transform:none;flex-direction:row;gap:14px;padding:7px 12px}body.phone #stamina .xp,body.phone #stamina .st{flex:1;gap:7px}body.phone #stamina .xp span{width:auto}body.phone #stamina .bar{width:auto;flex:1}
+  body.phone #joy{bottom:66px}body.phone #t-jump{bottom:138px}body.phone #t-dash{bottom:66px}body.phone #swimbtns{bottom:66px}
+  body.phone #fight,body.phone #fight.hasimg{max-height:calc(100dvh - 16px);width:calc(100vw - 16px)}
+  body.phone #fight .fh{padding:8px 12px}body.phone #fight h3{font-size:20px}body.phone #fight #f-run{order:1}body.phone #fight .chips{order:2;flex-basis:100%}body.phone #fight .prog{order:3;margin:0;font-size:14px}body.phone #fight .prog:not(:empty)+#f-run{margin-left:auto}
+  body.phone #fight .fb,body.phone #fight.hasimg .fb{grid-template-columns:minmax(0,1fr);padding:12px 14px}
+  body.phone #fight .stem{font-size:18px;line-height:1.65}body.phone #fight .fig img{max-height:none}body.phone #fight .opts button{font-size:17px;line-height:1.45}
+  body.phone #fight.done .opts button.dim{display:none}
+  body.phone #char .hd{align-items:flex-start}body.phone #char .tabs{flex-wrap:wrap}body.phone #char .hd .x{flex:none}
+  body.phone #char .stats{grid-template-columns:repeat(2,minmax(0,1fr))}body.phone #char .cols{grid-template-columns:minmax(0,1fr)}
+  body.phone #char .tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}body.phone #char .items{grid-template-columns:minmax(0,1fr)}
+  body.phone #char .itg{grid-template-columns:repeat(3,minmax(0,1fr))}body.phone #char .itc{flex-wrap:wrap}
+  body.phone #mapcard .maps{grid-template-columns:1fr 1fr;grid-template-rows:none;grid-auto-flow:row}body.phone #mapcard .maps button{padding:7px 10px}
+}
+@media (orientation:landscape){body.phone #char .tgrid{grid-template-columns:repeat(4,minmax(0,1fr))}body.phone #char .itg{grid-template-columns:repeat(5,minmax(0,1fr))}body.phone #char .items{grid-template-columns:150px 1fr}body.phone #char .itv canvas{width:130px;height:222px}}
+/* 還能捲動時，邊緣出現淡淡的陰影 */
+#fight .fb,body.phone #fight .ql,body.phone #fight .qr,body.phone #char .body,body.touch .pop{background:linear-gradient(var(--bgc,#fffdf7) 34%,transparent) 0 0/100% 44px no-repeat local,linear-gradient(transparent,var(--bgc,#fffdf7) 66%) 0 100%/100% 44px no-repeat local,linear-gradient(rgba(74,60,79,.26),transparent) 0 0/100% 12px no-repeat scroll,linear-gradient(transparent,rgba(74,60,79,.3)) 0 100%/100% 14px no-repeat scroll}
+body.phone #char .body{--bgc:#fbf6ec}body.touch .pop{--bgc:#fbf6ec;background-color:#fbf6ec}
+body.phone #char .rw{grid-template-columns:84px minmax(0,1fr) auto;gap:8px}body.phone #char .rw .tg{min-width:40px;white-space:nowrap}body.phone #char .pips i{flex:1;width:auto;max-width:30px}
+body.phone #char .tabs button{padding:7px 9px;font-size:14.5px}body.phone #char .hd .x{padding:7px 9px;white-space:nowrap}
+body.phone #tools .grid{gap:6px}body.phone #tools .grid button{min-height:40px}
+@media (orientation:landscape){
+  body.phone #fight .fh{min-height:50px}
+  body.phone #char .stats div{display:flex;align-items:baseline;gap:6px;white-space:nowrap;overflow:hidden;padding:2px 9px}body.phone #char .stats small{font-size:11px}body.phone #char .stats b{font-size:15px}body.phone #char .stats em{font-size:11.5px;margin-left:0}
+}
+@media (orientation:portrait){
+  body.phone #char .hd{align-items:center}body.phone #char .tabs{gap:4px}
+  body.phone #char .itv{display:grid;grid-template-columns:112px 1fr;gap:6px 12px;justify-items:start;align-items:center}body.phone #char .itv canvas{width:112px;height:191px;grid-row:1/9}body.phone #char .itv p{text-align:left}
+  body.phone #toast{top:200px;width:max-content;max-width:88vw}
+}
+@media (orientation:portrait){body.phone #minimap canvas{width:104px;height:104px}}
+/* 虎鯊動態牌：原本少了定位，一直被畫面蓋住 */
+#sharkwarn{position:fixed;z-index:5;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+#sharkwarn .board{display:flex;align-items:center;gap:6px;padding:4px 10px;background:#E9DCC4;border:1.8px solid #9E8466;border-radius:6px 8px 5px 9px;font:400 15px var(--hand);color:#5E4A3A;box-shadow:1.5px 2px 0 rgba(94,74,58,.25)}#sharkwarn .ico{width:14px;height:14px;border-radius:50%;background:#9CC890;border:1.5px solid #6E8A64}
+#sharkwarn .st{padding:3px 10px;background:#FFF8EC;border:1.4px solid #C9B496;border-radius:5px 7px 6px 4px;font:400 14px var(--hand);color:#5E4A3A}
+#sharkwarn.watch .ico{background:#F2C84E;border-color:#B48C2E}#sharkwarn.warn .ico{background:#E8705E;border-color:#A84A3E}#sharkwarn.warn .st{background:#FBE3DC;border-color:#D68A7A;color:#8E3A2E}
+@media (orientation:landscape){body.phone #sharkwarn{top:95px!important;left:236px!important}}
+@media (orientation:portrait){body.phone #sharkwarn{top:184px!important;left:14px!important}}
+body.phone #mapcard{background:#fbf6ec}
+
+#acct .g{display:flex;flex-direction:column;align-items:center}#acct button.gl{border:0;background:none;box-shadow:none;padding:6px 8px;color:var(--ink2);font:400 14px var(--sans);text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body>
 <canvas id="gl"></canvas>
 <div id="tags"></div>
-<div id="brand" class="panel"><img class="seal" alt="和"><div><h1>河流之旅</h1><small>星願群島｜探險模式　v0.8 登入測試版</small><div id="rank"><b id="rk-lv">Lv.1</b><span id="rk-title"></span></div></div></div>
+<div id="brand" class="panel"><img class="seal" alt="和"><div><h1>河流之旅</h1><small>星願群島｜探險模式　v0.9 登入測試版</small><div id="rank"><b id="rk-lv">Lv.1</b><span id="rk-title"></span></div></div></div>
 <div id="where" class="panel"><b>…</b></div>
 <button id="b-func" class="pop-btn" aria-expanded="false" aria-controls="tools">功能</button>
 <div id="tools" class="panel pop" role="dialog" aria-label="功能">
@@ -332,6 +451,8 @@ body.touch #wxclock{width:64px}body.touch #wxclock svg{width:64px;height:64px}
     <button id="b-quality">畫質：高</button>
     <button id="b-flash" class="tog" style="display:none">閃電效果</button>
     
+    <button id="t-help">操作說明</button>
+    <button id="t-full">全螢幕</button>
     <button id="b-code" class="hl">進度代碼</button>
     <button id="b-reset" class="warn">重設進度</button>
   </div>
@@ -369,9 +490,10 @@ body.touch #wxclock{width:64px}body.touch #wxclock svg{width:64px;height:64px}
 <div id="minimap" class="panel"><canvas width="416" height="416"></canvas><div class="lg"><span><i style="background:var(--up)"></i>上游</span><span><i style="background:var(--mid)"></i>中游</span><span><i style="background:var(--low)"></i>下游</span><span><i style="background:var(--mouth)"></i>河口</span></div></div>
 <div id="fight" class="panel" role="dialog" aria-label="作答">
   <div class="fh"><div class="who"></div><h3></h3><div class="chips"><span class="ck"></span><span class="cr"></span></div><span class="prog"></span><button id="f-run">撤退</button></div>
-  <div class="fb"><figure class="fig"><img alt="題目附圖"><figcaption>此題附圖需要連上網路</figcaption></figure><div class="qa"><div class="stem"></div><div class="opts"></div></div></div>
-  <div class="ex"><div class="res"></div><div class="exp"></div><div class="row"><span class="src"></span><button id="f-ok">確認</button></div></div>
+  <div class="fb"><div class="ql"><div class="stem"></div><figure class="fig"><img alt="題目附圖"><figcaption>此題附圖需要連上網路</figcaption></figure></div><div class="qr"><div class="opts"></div><div class="ex"><div class="res"></div><div class="exp"></div></div></div></div>
+  <div class="ft"><span class="src"></span><button id="f-ok">確認</button></div>
 </div>
+<div id="figzoom" role="dialog" aria-label="放大附圖"><img alt="放大的題目附圖"><span>點一下關閉</span></div>
 <div id="wxclock" title="天氣石板鐘：點一下看說明" style="display:none"><svg viewBox="0 0 100 100" aria-hidden="true">
   <path class="stone" d="M50 4 C70 3 86 12 93 30 C99 46 97 66 88 80 C78 94 60 98 44 96 C27 94 12 86 6 69 C1 54 3 35 12 21 C21 9 35 4 50 4Z"></path>
   <path class="stone2" d="M50 13 C66 12 79 20 85 34 C90 47 88 63 80 74 C71 86 57 89 45 88 C31 87 19 80 14 67 C10 55 11 40 19 29 C26 19 37 13 50 13Z"></path>
@@ -3296,17 +3418,17 @@ const GCLOUD = (function () {
     const st = !user ? '訪客・登入' : expired ? '請重新登入' : busy ? '儲存中…' : error && waiting() ? '尚未上傳' : waiting() ? '待儲存' : '已儲存';
     b.textContent = user ? user.name + '・' + st : st; b.classList.toggle('bad', !!user && (expired || !!error && waiting()));
   }
-  let ready = false;
+  let ready = 0, open_ = false;
   function gbtn() {
     const b = $('#acct .g'); if (!b || user && !expired) return;
     if (!window.google || !google.accounts) { b.textContent = '載入登入按鈕中…'; return; }
-    if (!ready) { google.accounts.id.initialize({ client_id: CLIENT_ID, callback: onCredential, hd: DOMAIN }); ready = true; }
-    b.textContent = ''; google.accounts.id.renderButton(b, { theme: 'filled_blue', size: 'large', text: 'signin_with', locale: 'zh_TW' });
+    const mode = open_ ? 2 : 1; if (ready !== mode) { google.accounts.id.initialize(open_ ? { client_id: CLIENT_ID, callback: onCredential } : { client_id: CLIENT_ID, callback: onCredential, hd: DOMAIN }); ready = mode; }
+    b.innerHTML = '<div></div><button type="button" class="gl">' + (open_ ? '改用本校學生帳號' : '非本校學生登入') + '</button>'; b.lastChild.onclick = () => { open_ = !open_; gbtn(); }; google.accounts.id.renderButton(b.firstChild, { theme: 'filled_blue', size: 'large', text: 'signin_with', locale: 'zh_TW' });
   }
   function draw() {
     const p = $('#acct'), need = !user || expired;
     p.querySelector('h3').textContent = expired ? '請重新登入' : user ? user.name : '登入學校帳號';
-    p.querySelector('.tx').textContent = expired ? '登入時間已過。重新登入後，還沒上傳的進度會自動送出。' : user ? user.cls + ' 班 ' + user.seat + ' 號。等級、技能、頭銜、造型和調查進度都會自動儲存，和智慧試煉共用同一個角色。' : '登入後，角色和調查進度會自動儲存，換電腦也能接續。不登入也能玩，但關閉網頁後進度就會消失。';
+    p.querySelector('.tx').textContent = expired ? '登入時間已過。重新登入後，還沒上傳的進度會自動送出。' : user ? (user.guest ? user.cls : user.cls + ' 班 ' + user.seat + ' 號') + '。等級、技能、頭銜、造型和調查進度都會自動儲存，和智慧試煉共用同一個角色。' : '登入後，角色和調查進度會自動儲存，換電腦也能接續。不登入也能玩，但關閉網頁後進度就會消失。';
     p.querySelector('.g').style.display = need ? '' : 'none'; $('#ac-save').style.display = $('#ac-out').style.display = need ? 'none' : ''; note(error && waiting() ? error : '', true); gbtn();
   }
   function open(v) { const p = $('#acct'); p.classList.toggle('show', v); if (v) { logout.sure = false; draw(); } }
@@ -7385,7 +7507,17 @@ void main(){ if (vA < .02) discard; vec2 q = gl_PointCoord - .5; if (dot(q, q) >
     }
     // 觸控：虛擬搖桿與按鈕
     const joy = { active: false, x: 0, y: 0, id: null }, joyEl = $('#joy'), knob = $('#knob');
-    addEventListener('pointerdown', e => { if (e.pointerType === 'touch') document.body.classList.add('touch'); }, true);
+    const isPhone = () => document.body.classList.toggle('phone', document.body.classList.contains('touch') && Math.min(innerWidth, innerHeight) <= 560);
+    function useTouch() {
+      if (document.body.classList.contains('touch')) return;
+      document.body.classList.add('touch'); isPhone(); if (document.fullscreenEnabled) document.body.classList.add('canfull');
+      $('#b-world').textContent = '大地圖'; $('#b-night').textContent = '星夜模式';
+      $('#help .cols').innerHTML = [['移動與動作', [['左下圓盤', '拖曳就能移動'], ['跳躍', '消耗探險精神'], ['衝刺', '短暫加速（消耗探險精神）'], ['點怪物', '走近後點一下，回答問題就能擊敗']]], ['鏡頭與介面', [['拖曳畫面', '轉視角'], ['兩指開合', '拉近、拉遠'], ['點標籤', '看地形說明、走到那裡'], ['功能', '大地圖、小地圖、回到營地']]]].map(([h, l]) => '<section><div class="sec">' + h + '</div><dl>' + l.map(x => '<dt>' + x[0] + '</dt><dd>' + x[1] + '</dd>').join('') + '</dl></section>').join('');
+      dispatchEvent(new Event('resize'));
+    }
+    addEventListener('resize', isPhone);
+    addEventListener('pointerdown', e => { if (e.pointerType === 'touch') useTouch(); }, true);
+    if (matchMedia('(hover: none) and (pointer: coarse)').matches) setTimeout(useTouch, 0);
     const moveJoy = e => {
       const r = joyEl.getBoundingClientRect(), R = r.width * 0.36;
       let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); const l = Math.hypot(dx, dy);
@@ -7465,7 +7597,7 @@ void main(){ if (vA < .02) discard; vec2 q = gl_PointCoord - .5; if (dot(q, q) >
       const limitEl = id === 'tools' ? (document.body.classList.contains('touch') ? null : $('#minimap')) : $('#brand');
       const ceiling = limitEl && getComputedStyle(limitEl).display !== 'none' ? limitEl.getBoundingClientRect().bottom + 10 : 10;
       const avail = id === 'tools' && document.body.classList.contains('touch') ? innerHeight - 270 - 120 : innerHeight - 74 - ceiling;
-      el.classList.remove('wide', 'compact');
+      el.classList.remove('wide', 'compact'); if (document.body.classList.contains('touch')) return;
       if (el.offsetHeight <= avail) return;
       if (id === 'tools') { el.classList.add('wide'); if (el.offsetHeight <= avail) return; }
       el.classList.add('compact');
@@ -7484,6 +7616,9 @@ void main(){ if (vA < .02) discard; vec2 q = gl_PointCoord - .5; if (dot(q, q) >
     }
     addEventListener('resize', () => { fitPop('tools'); fitPop('help'); });
     btn('b-func').onclick = () => setPop('tools', !$('#tools').classList.contains('open'));
+    btn('t-help').onclick = () => { setPop('tools', false); setPop('help', true); };
+    btn('t-full').onclick = () => { setPop('tools', false); if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {}); };
+    document.addEventListener('fullscreenchange', () => { btn('t-full').textContent = document.fullscreenElement ? '離開全螢幕' : '全螢幕'; });
     btn('b-help').onclick = () => setPop('help', !$('#help').classList.contains('open'));
     document.querySelectorAll('.pop .x').forEach(x => { x.onclick = () => setPop(x.closest('.pop').id, false); });
     addEventListener('keydown', e => {
@@ -7748,10 +7883,26 @@ void main(){ if (vA < .02) discard; vec2 q = gl_PointCoord - .5; if (dot(q, q) >
     const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     function nextQ() { if (!qDeck.length) qDeck = shuffle(QBANK.map((_, i) => i)); return QBANK[qDeck.pop()]; }
     const FIXED_LAST = /以上|皆是|皆非|皆正確|皆錯誤|都對|都不對/;
-    function fitFight() {
-      fightEl.style.transform = 'translate(-50%,-50%)';
-      const k = Math.min(1, (innerHeight - 24) / fightEl.offsetHeight, (innerWidth - 16) / fightEl.offsetWidth);
-      fightEl.style.transform = 'translate(-50%,-50%) scale(' + k.toFixed(3) + ')';
+    // 視窗不再整個縮小：字維持可讀大小，放不下時由內容自己捲動
+    function fitFight(k) {
+      if (k !== 'q' && k !== 'a') return;
+      const all = ['.fb', '.ql', '.qr'].map(x => fightEl.querySelector(x));
+      if (k === 'q') { fightEl.classList.toggle('boss', !!fightT && fightT.kind === 'boss'); all.forEach(e => { e.scrollTop = 0; }); return; }
+      const fb = all[0], res = fightEl.querySelector('.ex'); all[2].scrollTop = 0;
+      if (fb.scrollHeight > fb.clientHeight + 4) { const d = fightEl.querySelector('.opts').getBoundingClientRect().top - fb.getBoundingClientRect().top - 10; fb.scrollTop += d; const r = res.getBoundingClientRect(), f = fb.getBoundingClientRect(); if (r.top > f.bottom - 90) fb.scrollTop += r.top - f.bottom + 120; }
+    }
+    { const z = $('#figzoom'); fightEl.querySelector('.fig').onclick = () => { const i = fightEl.querySelector('.fig img'); if (!i.src || fightEl.querySelector('.fig.bad')) return; z.querySelector('img').src = i.src; z.classList.add('show'); }; z.onclick = () => z.classList.remove('show'); }
+    function trimImg(img) {
+      if (!img.src || img.src.startsWith('data:')) return;
+      try {
+        const w = img.naturalWidth, h = img.naturalHeight, c = document.createElement('canvas'), k = Math.min(1, 400 / w); c.width = Math.round(w * k); c.height = Math.round(h * k);
+        const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+        const d = x.getImageData(0, 0, c.width, c.height).data; let l = c.width, r = -1, t = c.height, b = -1;
+        for (let j = 0, i = 0; j < c.height; j++) for (let n = 0; n < c.width; n++, i += 4) if (d[i] < 236 || d[i + 1] < 236 || d[i + 2] < 236) { if (n < l) l = n; if (n > r) r = n; if (j < t) t = j; if (j > b) b = j; }
+        if (r < 0) return; l = Math.max(0, l - 6) / k; t = Math.max(0, t - 6) / k; r = Math.min(c.width, r + 7) / k; b = Math.min(c.height, b + 7) / k;
+        if ((r - l) * (b - t) > w * h * 0.9) return;
+        const o = document.createElement('canvas'); o.width = Math.round(r - l); o.height = Math.round(b - t); const y = o.getContext('2d'); y.fillStyle = '#fff'; y.fillRect(0, 0, o.width, o.height); y.drawImage(img, l, t, r - l, b - t, 0, 0, o.width, o.height); img.src = o.toDataURL('image/png');
+      } catch (e) { /* 維持原圖 */ }
     }
     // BOSS：連答 5 題、答對 3 題才算擊殺；一般怪物答 1 題
     const BOSS_Q = 5, BOSS_NEED = 3;
@@ -7764,8 +7915,7 @@ void main(){ if (vA < .02) discard; vec2 q = gl_PointCoord - .5; if (dot(q, q) >
       fightEl.querySelector('.who').textContent = boss_ ? 'BOSS' : '島嶼原生生物';
       fightEl.querySelector('h3').textContent = name;
       $('#f-run').style.display = ''; setRun();
-      showQ();
-      fightEl.classList.add('show'); canvas.style.cursor = '';
+      fightEl.classList.add('show'); showQ(); canvas.style.cursor = '';
     }
     function bossLine() { const f = fightT; return '第 ' + (f.n + 1) + ' / ' + f.total + ' 題　答對 ' + f.right + ' 題（需答對 ' + f.need + ' 題）'; }
     function showQ() {
@@ -7785,11 +7935,11 @@ void main(){ if (vA < .02) discard; vec2 q = gl_PointCoord - .5; if (dot(q, q) >
       });
       const fig = fightEl.querySelector('.fig'), img = fig.querySelector('img');
       fig.classList.remove('bad'); fightEl.classList.toggle('hasimg', !!q.img);
-      if (q.img) { img.onerror = () => fig.classList.add('bad'); img.onload = fitFight; img.src = /^(https?:|data:)/.test(q.img) ? q.img : QIMG + q.img.replace(/^\.?\//, ''); }
+      if (q.img) { img.onerror = () => fig.classList.add('bad'); img.onload = () => trimImg(img); img.src = /^(https?:|data:)/.test(q.img) ? q.img : QIMG + q.img.replace(/^\.?\//, ''); }
       else img.removeAttribute('src');
       fightEl.classList.remove('done');
       fightEl.querySelector('.src').textContent = q.src ? '出處：' + q.src : '';
-      fitFight();
+      fitFight('q');
     }
     function answer(i) {
       if (!fightT || fightT.answered) return;
@@ -7817,8 +7967,8 @@ void main(){ if (vA < .02) discard; vec2 q = gl_PointCoord - .5; if (dot(q, q) >
       fightEl.querySelector('.prog').textContent = f.total > 1 ? '第 ' + (f.n + 1) + ' / ' + f.total + ' 題　答對 ' + f.right + ' 題（需答對 ' + f.need + ' 題）' : '';
       fightEl.querySelector('.exp').textContent = '解說：' + f.q.ex;
       $('#f-ok').textContent = last ? '確認' : '下一題';
-      $('#f-run').style.display = 'none'; fightEl.classList.add('done'); fitFight();
-      $('#f-ok').focus();
+      $('#f-run').style.display = 'none'; fightEl.classList.add('done'); fitFight('a');
+      $('#f-ok').focus({ preventScroll: true });
     }
     // 確認／下一題
     function fightNext() {
@@ -7841,7 +7991,7 @@ void main(){ if (vA < .02) discard; vec2 q = gl_PointCoord - .5; if (dot(q, q) >
       } else o.cd = performance.now() / 1000 + 10;
       if (F.lvUp) { burstLevel(F.lvUp); if (F.lvUp.to === PROG.TRIAL_LV) openTrial(); }
       ups.forEach(burstTitle); burstItems(newItems()); refreshHUD(); if (charEl.classList.contains('open')) renderChar();
-      fightT = null; fightEl.classList.remove('show');
+      fightT = null; fightEl.classList.remove('show'); $('#figzoom').classList.remove('show');
     }
     $('#f-ok').onclick = fightNext;
     // Lv.98 試煉中撤退視同答錯：先按一次提醒，再按一次才撤退
@@ -8066,7 +8216,7 @@ void main(){ if (vA < .02) discard; vec2 q = gl_PointCoord - .5; if (dot(q, q) >
         catch (e) { lookBad = true; lookMsg = e instanceof SyntaxError ? '無法讀取這個檔案，造型沒有改變。' : e.message.replace('原造型已保留', '造型沒有改變'); renderChar(); } };
     }
     function fitChar() {
-      charEl.style.transform = 'translate(-50%,-50%)';
+      charEl.style.transform = 'translate(-50%,-50%)'; if (document.body.classList.contains('phone')) return;
       const k = Math.min(1, (innerHeight - 30) / charEl.offsetHeight, (innerWidth - 24) / charEl.offsetWidth);
       charEl.style.transform = 'translate(-50%,-50%) scale(' + k.toFixed(3) + ')';
     }
