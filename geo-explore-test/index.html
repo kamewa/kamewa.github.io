@@ -428,7 +428,7 @@ body.phone #tools .grid{gap:6px}body.phone #tools .grid button{min-height:40px}
 @media (orientation:portrait){body.phone #sharkwarn{top:184px!important;left:14px!important}}
 body.phone #mapcard{background:#fbf6ec}
 
-body #acct .who{display:flex;flex-direction:column;border:2px solid #b9adb9;border-radius:14px 11px 15px 12px;background:#fffdf7;overflow:hidden;text-align:left}body #acct .who .whoPick{display:flex;align-items:center;gap:12px;width:100%;min-height:0;margin:0;padding:11px 14px;border:0;border-radius:0;background:none!important;box-shadow:none;color:#6d6070;cursor:pointer;text-align:left;font-weight:400}body #acct .who .crest{flex:none;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;border:2px solid currentColor;background:#fff}body #acct .who .crest img{width:43px;height:auto;display:block}body #acct .who.school .crest,body #acct .who.guest .crest{width:60px;height:60px}body #acct .who .crest svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}body #acct .who strong{display:block;font-size:18px;line-height:1.35;font-weight:700;letter-spacing:0}body #acct .who small{display:block;font-size:13.5px;line-height:1.45;color:#6d6070}body #acct .who .whoGo{display:none;justify-content:center;padding:9px 12px 11px;font-size:14px}body #acct .who.on{border-width:3px}body #acct .who.on .whoGo{display:flex}body #acct .who.school.on{border-color:#a8372a;background:#fdf0ea}body #acct .who.school.on .whoPick,body #acct .who.school.on .whoPick strong{color:#a8372a}body #acct .who.guest.on{border-color:#2f6b45;background:#eaf4e2}body #acct .who.guest.on .whoPick,body #acct .who.guest.on .whoPick strong{color:#2f6b45}body #acct .who.school.on .whoGo{background:#f6d9cf}body #acct .who.guest.on .whoGo{background:#cfe5c3}body #acct .who:not(.on) .whoPick:hover{background:#f3ece0!important}
+body #acct .who{display:flex;flex-direction:column;cursor:pointer;border:3px solid #b9adb9;border-radius:14px 11px 15px 12px;background:#fffdf7;overflow:hidden;text-align:left}body #acct .who .whoPick{display:flex;align-items:center;gap:12px;width:100%;min-height:0;margin:0;padding:11px 14px;border:0;border-radius:0;background:none!important;box-shadow:none;color:#6d6070;cursor:pointer;text-align:left;font-weight:400}body #acct .who .crest{flex:none;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;border:2px solid currentColor;background:#fff}body #acct .who .crest img{width:43px;height:auto;display:block}body #acct .who.school .crest,body #acct .who.guest .crest{width:60px;height:60px}body #acct .who .crest svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}body #acct .who strong{display:block;font-size:18px;line-height:1.35;font-weight:700;letter-spacing:0}body #acct .who small{display:block;font-size:13.5px;line-height:1.45;color:#6d6070}body #acct .who .whoGo{position:relative;box-sizing:border-box;height:52px;flex:none;overflow:hidden;background:#f3ece0;font-size:14px}body #acct .who .whoHint{position:absolute;inset:0;display:grid;place-items:center;color:#6d6070}body #acct .who.on .whoHint{visibility:hidden}body #acct .who .gslot{position:absolute;left:0;right:0;top:10px;height:32px;display:flex;flex-direction:column;align-items:center;overflow:hidden;opacity:0;pointer-events:none}body #acct .who:not(.on) .gslot{display:none}body #acct .who .gslot.ready{opacity:1;pointer-events:auto;transition:opacity .16s}body #acct .who.school.on{border-color:#a8372a;background:#fdf0ea}body #acct .who.school.on .whoPick,body #acct .who.school.on .whoPick strong{color:#a8372a}body #acct .who.guest.on{border-color:#2f6b45;background:#eaf4e2}body #acct .who.guest.on .whoPick,body #acct .who.guest.on .whoPick strong{color:#2f6b45}body #acct .who.school.on .whoGo{background:#f6d9cf}body #acct .who.guest.on .whoGo{background:#cfe5c3}body #acct .who:not(.on) .whoPick:hover{background:#f3ece0!important}
 
 body #acct{width:min(640px,94vw)}body #acct .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px}body #acct .who,body #acct .who button,body #acct .who strong,body #acct .who small{font-family:var(--sans)}body #acct .who .whoPick:active{transform:none}
 @media(max-width:560px){body #acct .g{grid-template-columns:1fr}}
@@ -437,7 +437,7 @@ body #acct{width:min(640px,94vw)}body #acct .g{display:grid;grid-template-column
 <body>
 <canvas id="gl"></canvas>
 <div id="tags"></div>
-<div id="brand" class="panel"><img class="seal" alt="和"><div><h1>河流之旅</h1><small>星願群島｜探險模式　v1.0 登入測試版</small><div id="rank"><b id="rk-lv">Lv.1</b><span id="rk-title"></span></div></div></div>
+<div id="brand" class="panel"><img class="seal" alt="和"><div><h1>河流之旅</h1><small>星願群島｜探險模式　v1.1 登入測試版</small><div id="rank"><b id="rk-lv">Lv.1</b><span id="rk-title"></span></div></div></div>
 <div id="where" class="panel"><b>…</b></div>
 <button id="b-func" class="pop-btn" aria-expanded="false" aria-controls="tools">功能</button>
 <div id="tools" class="panel pop" role="dialog" aria-label="功能">
@@ -3427,11 +3427,21 @@ const GCLOUD = (function () {
   const WHO_KEY = 'starwish-cloud-test.who'; let ready = '', who = 'school'; try { if (localStorage.getItem(WHO_KEY) === 'guest') who = 'guest'; } catch (e) { /* 無法讀取時用校內 */ }
   function gbtn() {
     const b = $('#acct .g'); if (!b || user && !expired) return;
-    b.innerHTML = WHO.map(w => { const on = w.k === who; return '<div class="who ' + w.k + (on ? ' on' : '') + '"><button type="button" class="whoPick" data-who="' + w.k + '" aria-pressed="' + on + '"><span class="crest">' + w.i + '</span><span><strong>' + w.t + '</strong><small>' + w.s + '</small></span></button><div class="whoGo">' + (on ? '載入中…' : '') + '</div></div>'; }).join('');
-    b.querySelectorAll('[data-who]').forEach(x => { x.onclick = () => { who = x.dataset.who; try { localStorage.setItem(WHO_KEY, who); } catch (e) { /* 不記住也能登入 */ } note(''); gbtn(); }; });
+    // 卡片只建立一次；切換時只換顏色和按鈕，版面高度固定，畫面才不會跳動
+    if (!b.querySelector('.who')) {
+      b.innerHTML = WHO.map(w => '<div class="who ' + w.k + '" data-card="' + w.k + '"><button type="button" class="whoPick" data-who="' + w.k + '"><span class="crest">' + w.i + '</span><span><strong>' + w.t + '</strong><small>' + w.s + '</small></span></button><div class="whoGo"><span class="whoHint">點一下選這張</span><div class="gslot"></div></div></div>').join('');
+      b.querySelectorAll('.who').forEach(x => { x.onclick = () => { if (x.dataset.card === who) return; who = x.dataset.card; try { localStorage.setItem(WHO_KEY, who); } catch (e) { /* 不記住也能登入 */ } note(''); gbtn(); }; });
+    }
+    b.querySelectorAll('.who').forEach(x => { const on = x.dataset.card === who; x.classList.toggle('on', on); x.querySelector('.whoPick').setAttribute('aria-pressed', on); if (!on) x.querySelector('.gslot').replaceChildren(); });
     if (!window.google || !google.accounts) return;
     if (ready !== who) { google.accounts.id.initialize({ client_id: CLIENT_ID, callback: onCredential, ...(who === 'school' ? { hd: DOMAIN } : {}) }); ready = who; }
-    const go = b.querySelector('.on .whoGo'); go.textContent = ''; google.accounts.id.renderButton(go, { theme: 'filled_blue', size: 'medium', text: 'signin_with', locale: 'zh_TW' });
+    showGoogle(b.querySelector('.on .gslot'));
+  }
+  // Google 會先放一顆暫時的按鈕，再換成正式的；等換好才淡入
+  function showGoogle(slot) {
+    slot.classList.remove('ready'); slot.replaceChildren(); google.accounts.id.renderButton(slot, { theme: 'filled_blue', size: 'medium', text: 'signin_with', locale: 'zh_TW' });
+    const t0 = Date.now();
+    const look = () => { if (!slot.isConnected || !slot.firstChild) return; const f = slot.querySelector('iframe'); if (f && f.offsetHeight > 0 && !slot.querySelector('[role=button]') || Date.now() - t0 > 1800) slot.classList.add('ready'); else setTimeout(look, 30); }; look();
   }
   function draw() {
     const p = $('#acct'), need = !user || expired;
